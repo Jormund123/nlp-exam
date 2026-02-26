@@ -1,0 +1,108 @@
+Introduction to Natural Language Processing
+Exam - University of Bonn
+Prof. Dr. Lucie Flek
+18.03.2025
+Time: 120 mins.
+Name: _______________________________________________
+Matriculation Number: ___________________________________
+Task 1 Task 2 Task 3 Task 4 Task 5 Task 6 Task 7 Task 8 Total
+5P 6P 6P 4P 7P 6P 6P 20 P 60 P
+Make sure that your Matriculation number is on each page of the exam.
+Pages without a Matriculation number will not be considered.
+A non-programmable calculator and pen are permitted.
+No other aids may be used.
+Matriculation number: ____________________________ Page 2
+Task 1: Evaluation (5P)
+a) Calculate the ROUGE-2 scores (ROUGE-2 recall) for the following automatically
+produced story summaries: (4P)
+- “German railways least punctual in Europe”
+- “German railways are the least punctual”
+compared to the following human reference summary:
+- “German railways are the least punctual in Europe for third year on record”
+b) Give the formula that you used: (1P)
+Task 2: Byte Pair Encoding (6P)
+Consider the corpus “green tea is great tea”. We can build a character vocabulary as
+follows:
+[a, e, g, h, i, n, r, s, t, <SPACE>, <UNK>]
+Assume that we always tokenize spaces (<SPACE>) separately, i.e. they do not participate in
+merges.
+a) Write the first 3 token merges and the new vocabulary. (4 P)
+b) Tokenize the sentence “yes i love green tea” using the vocabulary and merge
+rules from a) (2 P)
+Task 3: Sampling (6P)
+My language model outputs the following probabilities for the next token at temperature T=1:
+Token Probability (T=1) Probability (T=0) Probability (T=infinity)
+red 0.5
+green 0.25
+blue 0.15
+white 0.1
+a) What’s the probability distribution over these 4 tokens if we sample with temperature
+T=0? (2P)
+b) What’s the probability distribution over these 4 tokens if we sample with temperature
+T=infinity? (2P)
+c) Give the formula for the probability of sampling a given token if we sample with an
+arbitrary temperature T. (2P)
+Matriculation number: ____________________________ Page 3
+Task 4: Cross entropy (4P)
+Using the table from Task 3, compute the cross entropy loss for T=1 if the ground truth answer
+is “green”. Give the formula that you used.
+Task 5: Cosine similarity (7P)
+Suppose I have the following neural word embeddings:
+Token Embedding vector
+red (0.5, 0.5, -0.5)
+green (-0.4, -0.3, 0.5)
+grass (-0.3, 0.0, 0.3)
+a) Compute the cosine similarity between each pair of embeddings. Write down the formula
+that you used. (4P)
+b) What values can cosine similarity take? (1P)
+c) Interpret the results from a). What do they tell you about these words? (2P)
+Task 6: Scaling (6P)
+Suppose we have a decoder-only vanilla transformer model with multi-headed self-attention,
+tied embeddings and a learned positional embedding. Complete the following statements,
+assuming no other changes are made in each case.
+a) If we double the context length and use it fully, the model’s parameter size will_____
+___________________________________________________________________
+b) If we double the context length and use it fully, the computational cost (in FLOPs) of
+predicting one token will ________________________________________________
+c) If we double the number of transformer layers, the model’s parameter size will _____
+____________________________________________________________________
+d) If we double the number of transformer layers, the computational cost (in FLOPs) of
+predicting one token will _______________________________________________
+e) If we double the amount of training data, the model’s parameter size will__________
+___________________________________________________________________
+f) If we double the amount of training data, the computational cost (in FLOPs) of predicting
+one token will ________________________________________________________
+Matriculation number: ____________________________ Page 4
+Task 7: Model architecture (6P)
+a) Fill in the labels in the diagram to the right: (5P)
+A: ________________________________
+B: ________________________________
+C: ________________________________
+D: ________________________________
+E: ________________________________
+b) What kind of model is this? Be specific, i.e.,
+answer with more than one word.
+Note that not all components shown in the
+diagram are strictly part of the model. (1P)
+Matriculation number: ____________________________ Page 5
+Task 8: Questions from the lecture (20 P)
+a) Name 2 alternatives to subword tokenization. What are the main advantages of subword
+tokenization over these? (2P)
+b) “Let’s think step by step.” What is the name of this prompting strategy? Name one of its
+advantages over zero-shot prompting. (2P)
+c) Name 2 ways to deal with highly imbalanced data in NLP classification tasks. (2P)
+d) What’s the difference between a parameter and a hyperparameter? Give an example of
+each for an LLM. (2P)
+e) Explain the main goal of SGNS - Skip n-grams with Negative Sampling (as opposed to
+CBOW) when training the Word2Vec embeddings. (2P)
+f) What training data and which training objective were used to train GPT-3? (2P)
+g) Which stochastic decoding strategies do you know? Name at least two and briefly
+explain them. (2P)
+h) At what stage of LLM training is reinforcement learning (RL) used? (1P)
+i) What does the embedding layer of an LLM do? (1P)
+j) What is “transfer learning”? (1P)
+k) What is the main difference between supervised and unsupervised learning? (1 P)
+l) What is a key benefit of word embeddings over sparse word count vectors that preceded
+them? (1 P)
+m) Which metric can we use to compare the performance of different tokenizers, for
+example, monolingual vs multilingual tokenizers? (1P)

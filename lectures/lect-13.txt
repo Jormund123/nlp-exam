@@ -1,0 +1,400 @@
+unless otherwise stated
+Charles University
+Faculty of Mathematics and Physics
+Institute of Formal and Applied Linguistics
+LLM Evaluation
+Patrícia Schmidtová
+Intro to NLP
+● Patrícia Schmidtová
+● NLP evaluation, especially hallucinations
+● PhD at Charles University in Prague
+● Visiting Researcher at the University of Bonn
+● The contents of this lecture will be on the exam.
+Guest Lecturer
+We
+will use
+an LLM
+for
+a brand
+new task
+we will
+evaluate it
+somehow
+we will
+evaluate it
+somehow
+● You improve what you measure
+● There is an infinite flood of models, and evaluation is necessary to choose
+the right one for your needs
+● Benchmarks and shared tasks direct and drive the progress of the field
+● It forces us to define what a “good output” looks like (or at least to define
+the cases that make it bad)
+Why should we care about evaluation?
+1. Evaluating the model as a blackbox
+a. Evaluation typology and criteria
+b. Automatic metrics
+c. Evaluation data
+d. Adversarial evaluation
+2. Diving into the model weights
+a. Quick intro into interpretability
+b. Auditing the model for shortcuts, bias, and safety
+3. Case Studies
+Today’s Agenda
+Evaluating the model as a blackbox
+Types of evaluation: Context
+Intrinsic Evaluation
+● Stand-alone evaluation of a specific
+quality
+● Can be measured automatically
+● Examples:
+○ Correctness
+○ Coverage
+○ Fluency
+○ Grammaticality
+○ Length
+Extrinsic Evaluation
+● In-context evaluation of the entire
+system
+● Requires users
+● Examples:
+○ User satisfaction
+○ Time taken to finish a task
+○ Cognitive load of using a tool
+○ % of correctly handled cases after
+deployment
+A generated text can be completely valid, yet utterly useless.
+Types of evaluations: Experts or Stakeholders
+Pros
+● Understanding of the topic
+● High quality feedback
+● Don’t require instruction
+Cons
+● Cost of time and effort
+● Low quantity of data
+● Potentially biased
+● Scalability
+Types of evaluations: Non-Expert Humans
+Pros
+● Gold standard of evaluation
+● Flexible
+● High quantity of data
+● Significantly cheaper than
+experts
+Cons
+● Slow
+● Require thorough instruction
+● Questionable quality of data
+● Still expensive
+Crowdworkers (Prolific or Amazon Mechanical Turk)
+In-house annotators
+Types of evaluations: Automatic Metrics
+Pros
+● Consistent
+● Quick
+● Cheap
+● Scalable
+Cons
+● Less accurate
+● Less informative
+● Often unavailable
+● Opaque
+1. Use experts to identify the most pressing issues
+2. Use non-experts to get feedback on a larger sample
+3. Set up automatic metrics for continuous monitoring
+4. Perform extrinsic evaluation whenever you can
+Recommendation
+Up next: Deep dive into human evaluation
+Correct / Incorrect
+Just a 5-minute walk from Mall of the Emirates,
+DoubleTree offers modern accommodations. The
+hotel is 7.0 km from Dubai Marina and 12.1 km
+from Dubai Mall.
+✓ Enjoy easy access to the Mall of the Emirates.
+𐄂 Enjoy breathtaking views across the Hudson
+River to New Jersey and Liberty Island from
+select suites.
+Ranking
+Leopold: I will speak to him.
+Leopold, in a white cape and black hat,
+steps into a wooden hut, then turns to
+his brothers. They stand, waiting, as:
+Katsumoto: Are you ready?
+Leopold: This is the one I'm seeking.
+Betty: But what if I want more?
+Lucy: What do you want more?
+Betty: More vegetables!
+Lucy: Yes, that would be nice. I can get
+some cabbages and celery.
+vs.
+Rating on a Scale
+Betty: But what if I want more?
+Lucy: What do you want more?
+Betty: More vegetables!
+Lucy: Yes, that would be nice. I can
+get some cabbages and celery.
+Coherence: 3
+Consistency: 4
+Originality: 2
+Overall impression: 4
+Span Annotation
+Just a 5-minute walk from Mall of the Emirates,
+DoubleTree offers modern accommodations. The
+hotel is 7.0 km from Dubai Marina and 12.1 km
+from Dubai Mall.
+✓ Enjoy easy access to the Mall of the Emirates.
+𐄂 Enjoy breathtaking views across the Hudson
+River to New Jersey and Liberty Island from
+select suites.
+● All NLP tasks are at least partially subjective, some more than others
+○ Oftentimes, a second human evaluation reaches a different conclusion (Belz et al. (2025))
+● For this reason, we measure how frequently annotators agree on a
+label/judgment
+● Classification into a small number of classes -> easy to agree by chance
+● Cohen’s Kappa – categoric, 2 annotators
+● Fleiss’ Kappa – categoric, more annotators
+● Krippendorff’s Alpha – general, more annotators
+● Kendall’s Tau – agreement on system ranking (used also for metrics in MT)
+● Implementation examples: NLTK (Python), DKPro Agreement (Java)
+Inter-Annotator Agreement
+● Pilot, pilot, and pilot!
+● Use a small dataset annotated by experts as an attention check
+● Use filters to pick out annotators with a high approval rate
+● Carefully consider what kind of feedback you want to collect
+● Mind the cognitive load of the task
+● Some types of annotations are more subjective than others – you will
+need more data to accurately capture trends
+Human Annotation – Advice
+1. Use attention checks and pilot studies
+2. Choose the annotation type that gives you the most
+actionable feedback
+Recommendation
+Now let’s look at automatic evaluation
+Automatic Evaluation
+Exact Match Reference-Based Open-Ended
+Closed-Ended
+Overlap Metrics
+Potential Metrics:
+● Word Overlap
+● Named Entity Overlap
+● BLEU
+● ROUGE
+● chrF
+Originally designed to measure the overlap
+of words or their sequences between the
+generated text and a reference.
+What if we have no reference?
+We can use the source instead!
+Pros
+● Quick & cheap to compute
+● Can correlate well with human
+judgment
+Cons
+● Penalize if the same thing is mentioned
+using different words
+● For many use-cases, there are better
+metrics available
+Pre-trained Metrics
+Potential Metrics:
+● BertScore
+● Logical Entailment (NLI)
+● Embedding Similarity
+● COMET (for MT)
+● LLMs
+Many were designed to measure the semantic
+similarity between the generated text and a
+reference.
+However, there is a growing amount of quality
+estimation metrics that do not require a
+reference.
+Pros
+● Specifically trained for popular NLP tasks
+● Correlate well with human judgment within
+their tasks
+Cons
+● Can overfit and be biased
+● Don’t have to work for out-of-distribution data
+● Many need a GPU to run or are paid via API
+Classification
+Potential aspects to classify:
+● Style
+● Sentiment
+● Topic
+● Toxicity
+● “On-character”-ness
+In some cases, we want to classify whether
+a text fulfills our pre-defined criteria.
+This is normally custom per each use case,
+however, we can still leverage some
+ready-made models.
+Pros
+● Flexible
+● Easy to meta-evaluate
+Cons
+● You might have to train your own
+classifier including collecting and
+labeling data
+Depends!
+LLM-as-a-judge: Reliable or Not?
+We have observed a reliable
+performance in data-to-text
+generation with weather, football,
+and phone specs data.
+Similarly, LLMs are not far from
+experts in machine translation.
+They proved very unreliable for
+hotel feature summarization.
+If you want to use them, validate
+them first! Schmidtová et al. (2025)
+Reliability varies by language – check it before using it.
+LLM-as-a-judge: Reliable or Not?
+Kocmi et al. (2025)
+LLM-as-a-judge: Other considerations
+● Egocentric bias: LLMs tend to score
+their own outputs better than those of
+other LLMs
+● A small change in prompt can change
+the scores
+● If using a proprietary model through
+an API, there is no guarantee of
+reproducibility
+● At least for now, proprietary models
+have a higher agreement with human
+annotators
+Reference-based evaluation is not great when the references are not ideal
+Multiple references are always better than one
+Different references can yield different results
+Quality of References
+Evaluation Data
+● Static vs. dynamic
+● Agentic Park et al. (2023)
+● Examples:
+○ WMT shared task test sets
+○ MMLU
+○ LM Arena
+○ GSM10K
+○ HellaSwag
+○ TruthfulQA
+● My model is better, because it
+gets a higher score on X
+Benchmarks
+● They are a proxy for the real world and oftentimes too simplified
+● Many real world tasks cannot be made to be open-ended
+● Some contain LLM-generated answers -> bias
+● The model can guess the right answer focusing on a shortcut (such as the
+longest answer)
+● Benchmarks can contain errors or make no sense
+Issues: Real-World Applicability
+TruthfulQA; Lin et al.(2020)
+● Direct: the LLM saw a benchmark in the pre-training data
+● Indirect: someone fed the benchmark into a proprietary model (Balloccu
+et al., 2024)
+● Benchmarks are testing model memorization rather than generalization
+● Pre-training on a benchmark even without reference solution helps
+● Smaller models have less capacity for memorization
+● Model training cutoff date does not matter much with continual training
+Issues: Data Contamination
+● The vast majority of NLP is done on English
+● Most multilingual benchmarks are English-native and translated +
+post-edited to other languages
+● We are not really testing how well the model performs in a different
+language but rather how well it can match a machine translated version of
+an English benchmark
+● More work needed in multi-cultural evaluation
+● WMT Multilingual Instruction Shared Task (Kocmi et al., 2025)
+Multilingual benchmarks
+Adversarial evaluation
+The goal is to stress-test the LLM in ways different than the typical and
+expected scenarios. This can include:
+● Adding noise (nonsensical punctuation, swapping/dropping characters…)
+● Prompt injection
+● Jailbreaking (try it yourself: https://gandalf.lakera.ai/)
+● Recalling sensitive information from training data
+● Data poisoning
+● Backdoor Attacks
+Adversarial evaluation in a nutshell
+Diving into the model weights
+● LLMs have billions of neurons which
+prompts us to treat them like opaque
+black boxes
+● Interpretability is an umbrella term for
+many different approaches that allow
+us to hypothesize WHY LLMs give
+certain responses
+● Spoiler alert: they sometimes give us
+the right answers for the wrong reasons
+(or even worse: the wrong answers)
+Interpretability: opening the black box
+● Training a small classifier whose inputs are the activation from a certain
+neural network layer
+● Premise: If the classifier can learn to predict, e.g. the part-of-speech,
+from the activations, then the neurons actually have some encoded
+concept of part-of-speech
+● Can be used to find out if the model has internal knowledge of X
+● Can be used as a hallucination metric
+Probing 
+● Controversial
+● Some attention head learned to model
+patterns that correspond to concepts
+● Some behave seemingly randomly
+● They can also learn to model a bias and
+if pruned, the model can become less
+biased (Zayed et al., 2024)
+● Worth experimenting with, but don’t get
+your hopes too high
+Attention Maps
+Looking at the output distribution
+● A model’s bias can be measured by which sentence continuations it finds
+the most likely
+Case Studies
+Use Case: Hotel Highlights
+Robot: Is there a problem?
+I noticed you have a wet face!
+Boy: Those are tears, jerk!
+Robot: I am sorry to bother you but
+you should stop crying.
+Robot: There is a lot of things that
+I can teach you.
+Boy: You mean like a proper job?
+Robot: I can get you to the future.
+Use Case: Theatre Play Script Generation
+Ask Questions That Can Be Measured
+Hotel Highlights
+1. How many highlights contain
+unsupported information?
+2. How severe are the errors?
+3. Can we identify which
+highlights contain errors?
+Theatre Scripts
+1. Are the characters
+behaving consistently?
+2. Does the text repeat or
+contradict itself frequently?
+3. When does the text go dull?
+● 2 human evaluation campaigns
+● Perpetual expert feedback
+● Overlap metrics agree with humans
+the most in hallucination detection,
+followed by BertScore
+● Disappointing performance of LLMs,
+especially considering their cost
+● Semantic similarity
+● Sentiment classifier
+● Topic classifiers
+Evaluating Hotel Highlights
+● 2 distinct scripts generated
+● Feedback by theatre experts
+● Evaluation by peers
+● Several journal reviews
+● Natural Language Inference
+● Semantic Similarity
+● “On-character” classifiers
+● Attempts to classify dramatic situations
+Evaluating a Theatre Play Script
+1. Try and validate multiple automatic metrics
+2. Many metrics will surprise you
+Recommendations
+There is no silver bullet in LLM evaluation.
+Keep your toolbox full & try the available methods first.
+Correspondence to: schmidtova@ufal.mff.cuni.cz
+Or my LinkedIn:
+Thank you!

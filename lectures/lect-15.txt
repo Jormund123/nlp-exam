@@ -1,0 +1,663 @@
+Lecture 8:
+Decoding strategies
+Natural Language Processing
+Decoding Strategies
+What is Decoding?
+Learning goals
+Get to know the concept of
+decoding in NLP
+Learn about different decoding
+strategies
+REMINDER: ARLM
+In Autoregressive Language Modeling (ARLM) the model predicts
+the next token given the previous tokens
+Given the context a language model produces a probability
+distribution over all the tokens in the vocabulary
+The context is the prompt given to the model plus the already
+generated tokens
+The way we then choose the next token from that probability
+distribution to generate natural text is called a decoding strategy
+© Decoding Strategies – 1/7
+DECODING EXAMPLE (1)
+Prompt: Once upon a time
+Time step 1:
+Model input: Once upon a time
+Next token: there
+Time step 2:
+Model input: Once upon a time there
+Next token: was
+Time step 3:
+Model input: Once upon a time there was
+Next token: a
+Time step 4:
+Model input: Once upon a time there was a
+Next token: cat
+...
+© Decoding Strategies – 2/7
+DECODING EXAMPLE (2)
+At each timestep the model produces a probability distribution
+A decoding strategy determines how to choose the next token
+from that distribution, that token is then added to the context
+Generation stops based on stopping criteria (see: next slide)
+© Decoding Strategies – 3/7
+STOPPING CRITERIA FOR TEXT GENERATIONS
+<EOS> Token: When this token is generated the model stops
+Maximum Length: A predefined maximum length can be set for
+the generated text. When the text reaches this length, generation
+stops to prevent excessively long outputs
+Maximum Time: A predefined maximum time for generation can
+be set. After this time has been reached, generation stops
+Other Criteria: There are more stopping criteria implemented in
+huggingface huggingface
+© Decoding Strategies – 4/7
+GENERATE FUNCTION
+There is two types of hyperparameters for the generate() function of
+the Transformers library: One that control the length of the ouput and
+one that control the generation strategy used: huggingface, GenerationConfig
+You input a tokenized sentence as the context into the
+generate() function
+And then control the length of the output with the following
+hyperparameters:
+max_length: The maximum length the generated tokens can
+have. Corresponds to the length of the input prompt +
+max_new_tokens. Its effect is overridden by
+max_new_tokens, if also set
+max_new_tokens: The maximum numbers of tokens to
+generate, ignoring the number of tokens in the prompt
+© Decoding Strategies – 5/7
+GENERATE FUNCTION
+min_length: The minimum length of the sequence to be
+generated. Corresponds to the length of the input prompt +
+min_new_tokens. Its effect is overridden by
+min_new_tokens, if also set
+min_new_tokens: The minimum numbers of tokens to
+generate, ignoring the number of tokens in the prompt
+max_time: The maximum amount of time you allow the
+computation to run for in seconds. generation will still finish
+the current pass after allocated time has been passed
+With the second type of hyperparameters you control which of the
+following (see: next slide) decoding strategies you use (will be
+introduced in the following chapters)
+© Decoding Strategies – 6/7
+DECODING STRATEGIES
+Deterministic
+Greedy search
+Beam search
+Contrastive search Su et al., 2022
+Contrastive decoding Li et al., 2023
+Stochastic
+Sampling (with temperature)
+Top-k sampling Fan et al., 2018
+Nucleus top-p sampling Holtzman et al., 2019
+Typical sampling Meister et al., 2023
+Remark: Other decoding strategies exist, and various combinations are
+possible, such as top-k sampling with temperature, or top-p sampling
+followed by top-k sampling (with temperature), etc.
+© Decoding Strategies – 7/7
+Decoding Strategies
+Greedy & Beam Search
+Learning goals
+Get to know deterministic
+decoding strategies
+Learn how text is generated with
+greedy search and beam search
+Understand how beam search
+tries to fix the drawbacks of
+greedy search
+GREEDY SEARCH (1)
+Codelabs Academy
+Core idea: Greedy search selects the word with the highest
+probability at each timestep, iteratively building the output
+sequence
+Exploration of search space: It explores a single path through
+the output space, favoring the most probable word at each step
+without considering future consequences
+Candidate Sequence: Only keeps track of the most likely
+sequence at each step, discarding other possibilities
+Decision Making: It makes local decisions based solely on the
+highest probability at the current step without considering potential
+longer-term outcomes
+© Decoding Strategies – 1 / 10
+GREEDY SEARCH (2)
+The model accepts an input sequence of tokens x1, x2, ..., xN ,
+which we also call prompt
+The model then generates a token at each timestep t until T:
+y1, y2, ..., yT
+In greedy search we choose the token with the highest conditional
+probability from the vocabulary V
+yt = argmaxy2V P(y|y1, y2, ..., yt1, x)
+With yt being the chosen token at timestep t and
+x = (x1, x2, ..., xN ) being the initial prompt
+© Decoding Strategies – 2 / 10
+GREEDY SEARCH: EXAMPLE
+d2l book
+Suppose our vocabulary only has four tokens: A, B, C and <eos>
+At each timestep greedy search chooses the token with the
+highest conditional probability
+The model thus predicts A, B, C, <eos>
+Its probability is 0.5 · 0.4 · 0.4 · 0.6 = 0.048
+© Decoding Strategies – 3 / 10
+DRAWBACKS OF GREEDY SEARCH (1)
+Now we select token C at timestep 2 instead of B
+At the timesteps 3 and 4 the conditional probabilities change since
+the context is no longer A, B but A, C
+The final token sequence is A, C, B, <eos>
+Its probability is 0.5 · 0.3 · 0.6 · 0.6 = 0.054
+Even though C at t = 2 has a lower probability, the final sequence
+has a higher probability
+© Decoding Strategies – 4 / 10
+DRAWBACKS OF GREEDY SEARCH (2)
+Suboptimal Global Solutions: It makes decisions based only on
+the highest probability token at each step, often missing globally
+optimal solutions
+Lack of Diversity: It generates repetitive and predictable text,
+leading to bland outputs
+Incoherence in Long Sequences: It may produce incoherent text
+over longer sequences due to losing track of the overall context
+Repetitiveness: The lack of diversity leads to repetitive phrases,
+especially in longer texts
+Overemphasis on Common Phrases: It favors common words
+and phrases, resulting in overly generic outputs
+© Decoding Strategies – 5 / 10
+BEAM SEARCH
+Codelabs Academy
+Core idea: Beam search extends the exploration to multiple
+possible sequences instead of just the most probable one
+Exploration of search space: It explores multiple paths (or
+"beams") simultaneously, maintaining a set of promising candidate
+sequences
+Candidate Sequence: Keeps a fixed number of most probable
+sequences (determined by the beam width parameter k) at each
+step
+Decision Making: At each step, it considers multiple candidate
+sequences and selects the most probable ones based on their
+cumulative probabilities up to that point
+© Decoding Strategies – 6 / 10
+BEAM SEARCH: EXAMPLE (1)
+d2l book
+Suppose V = {A, B, C, D, E} and beam width k = 2
+© Decoding Strategies – 7 / 10
+BEAM SEARCH: EXAMPLE (2)
+At each timestep beam search chooses the k tokens with the
+highest joint probability
+Suppose at t = 1 A and C have the highest conditional
+probabilities P(y1|x)
+At t = 2 for all y2 2 V we compute:
+P(A, y2|x) = P(A|x) · P(y2|A, x)
+P(C, y2|x) = P(C|x) · P(y2|C, x)
+And we again pick the k sequences with the highest probabilities
+(AB and CE)
+At t = 3 again for all y3 2 V we compute:
+P(A, B, y2|x) = P(A, B|x) · P(y2|A, B, x)
+P(C, E, y2|x) = P(C, E|x) · P(y2|C, E, x)
+We repeat this process unitl the maximum length is reached or
+unitl the <EOS> token gets generated
+© Decoding Strategies – 8 / 10
+GREEDY SEARCH VERSUS BEAM SEARCH
+Prompt: "Once upon a time"
+Greedy search: ", the United States was the world’s leading
+producer of oil and natural gas. Today, we are the world’s leading
+producer of coal. The United States is the world’s largest producer
+of oil and natural gas"
+Beam search (beam-width 2): ", I had a friend who was a big fan of
+the show. He was a huge fan of the show, and I was a huge fan of
+the show. We would talk about the show all the time"
+The generated stories are repetitive, also referred to as degenerate.
+These decoding strategies don’t seem to work well for the task, where
+more creativity and diversity might be desirable.
+© Decoding Strategies – 9 / 10
+BEAM SEARCH VS. HUMAN
+Holtzmann et al., 2019
+Humans typically use words that have a low probabililty
+Beam search though mostly outputs words which have a high
+probability
+) Incorporate some randomness (next chapter)
+© Decoding Strategies – 10 / 10
+Decoding Strategies
+Stochastic Decoding & CS/CD
+Learning goals
+Get to know different stochastic
+decoding strategies
+Learn about sampling with
+temperature, top-k sampling and
+top-p (nucleus) sampling
+learn about contrastive search
+and contrastive decoding
+SAMPLING MOTIVATION
+Creativity and Variation: Sampling methods produce varied
+outputs for the same input, useful in creative applications like story
+generation and dialogue systems.
+Avoiding Repetition: These methods are less likely to generate
+repetitive loops compared to deterministic methods.
+© Decoding Strategies – 1 / 11
+SAMPLING (WITH TEMPERATURE) (1)
+The next token is selected randomly based on its conditional probability
+distribution. To control the randomness of the output sequence, a
+temperature parameter can be applied to the softmax function
+ (zi) = e zi
+temp
+PN
+j=1 e
+zj
+temp
+temp ! 1 : Output distribution ⇡ Uniform distribution
+temp ! 0 : Output distribution ⇡ Point mass (Greedy search)
+© Decoding Strategies – 2 / 11
+SAMPLING (WITH TEMPERATURE) (2)
+Prompt: "Once upon a time"
+Sampling with low temperature: ", during the Second World War,
+during the final months for his three most talented young players,
+the coach, Harry Gregg said this"
+Sampling with high temperature: "— well. Nowhere you call back
+my call, not on time; never the two on account my four. Do not
+come." This old woman — you might have liked, she herself — she
+did smile."
+The generated stories are diverse but sometimes very erratic.
+) Sample from the top-k tokens
+© Decoding Strategies – 3 / 11
+TOP-K SAMPLING Fan et al., 2018
+In Top-k sampling, the k most likely next tokens are filtered, and the
+probability mass is redistributed. Visualization for k = 6 in two sampling
+steps:
+huggingface, Patrick von Platen
+© Decoding Strategies – 4 / 11
+TOP-K SAMPLING
+Prompt: "Once upon a time"
+Top-k , k = 100: "when I was young the internet was a mysterious
+landscape full of new and exciting ideas. I read ebooks, watched
+videos, read short stories"
+The quality has improved, but the fixed k might be counterproductive
+) Make k dynamic
+© Decoding Strategies – 5 / 11
+TOP-P (NUCLEUS) SAMPLING Holtzman et al., 2019
+Top-p sampling chooses from the smallest possible set of tokens whose
+cumulative probability exceeds the probability threshold p. The
+probability mass is then redistributed accordingly. Visualization with a
+threshold p = 0.92:
+huggingface, Patrick von Platen
+© Decoding Strategies – 6 / 11
+TOP-P (NUCLEUS) SAMPLING
+Prompt: "Once upon a time"
+Top-p , p = 0.92: "there were four major political parties in the
+United States. Since then, however, they have become even more
+of a novelty. For the past few decades, there have been only two."
+SOTA for many years, default decoding strategy in various GPT
+versions, but sometimes erratic depending on p and the sampled
+tokens.
+Question: Can there be a balance of coherence and diversity?
+) Contrastive search
+© Decoding Strategies – 7 / 11
+CONTRASTIVE SEARCH Su et al., 2022
+When generating output, contrastive search jointly considers:
+The probability predicted by the language model to maintain the
+semantic coherence between the generated text and the prompt.
+The similarity with respect to the previous context to avoid
+degeneration (as in Greedy or Beam search)
+) An "ideal" token should have a high probability and bring diversity to
+the story.
+Empirical studies suggest k 2 {5, 8, 10, 15} and ↵ 2 {0.4, 0.5, 0.6}
+Su & Collier, 2023 Su & Xu, 2022 Su et al., 2022
+© Decoding Strategies – 8 / 11
+CONTRASTIVE SEARCH FORMULA
+huggingface, Tian Lan
+Let’s have a closer look at the formula for Contrastive Search:
+xt = argmax
+v2V(k)
+
+(1  ↵) ⇥ p✓(v|x<t)  ↵ ⇥ (max{s(hv , hxj
+) : 1  j  t  1})
+
+xt is the output token and x<t the context
+V(k) is the set of top-k predictions from the models probability distribution
+(this is the same k as in the top-k sampling from earlier)
+p✓(v|x<t), the model confidence, is the probability of a candidate token v
+given the context
+max{s(hv , hxj
+) : 1  j  t  1}, the degeneration penalty, measures
+how similar v is to the context, s() is the cosine similarity between the
+token representations
+© Decoding Strategies – 9 / 11
+CONTRASTIVE SEARCH FORMULA
+The degeneration penalty is defined as the maximum cosine similarity
+between the token representation of v, i.e hv , and of all tokens in the
+context x<t
+hv is computed by the language model given the concatination of v and
+x<t
+In order to maximize the formula we want v to have a high probability and
+a low degeneration penalty
+Intuitively, a larger degeneration penalty of v means it is more similar (in
+the representation space) to the context, therefore more likely leading to
+the problem of model degeneration
+↵ determines how much weight to give to each component
+For ↵ = 0 we only consider the probability and contrastive search
+becomes greedy search
+© Decoding Strategies – 10 / 11
+CONTRASTIVE DECODING Li et al., 2023
+Contrastive decoding exploits the contrasts between expert and
+amateur LM of different sizes by choosing tokens that maximize
+their log-likelihood difference (read the paper if you are interested,
+not going into more detail here!)
+© Decoding Strategies – 11 / 11
+Decoding Strategies
+Decoding Hyperparameters & Practical
+considerations
+Learning goals
+Learn how to use the
+generate() function of the
+Transformers library
+Learn how to choose from the
+different decoding strategies with
+the choice of hyperparameters
+See how hyperparameters affect
+the output of the generate()
+function
+GENERATING TEXT WITH LLMs
+In order to generate text with a generative language model you have to
+use their built in generate() method:
+You need a tokenized input prompt
+This will be the input to the model
+Then you specify the hyperparameters of the models’
+generate() method to control the output length and to choose
+the desired decoding strategy
+You can find all the code in this notebook: decoding_examples.ipynb
+© Decoding Strategies – 1/9
+GREEDY SEARCH
+The default decoding strategy is greedy search, if all the default
+hyperparameters are used
+Prompt: "Once upon a time"
+model.generate(tokenized_prompt)
+Output: Once upon a time, the world was a place of great beauty
+and great danger. The world was a place of great danger, and the
+world was a place of great danger. The world was a place of great
+danger, and the world was a place of great danger.
+© Decoding Strategies – 2/9
+BEAM SEARCH
+In order to use beam search you simply have to add the num_beams
+argument to the generate() method and set it to a value > 1
+Prompt: "Once upon a time"
+model.generate(tokenized_prompt, num_beams=5)
+Once upon a time, it was said, there would be a time when the
+world would be a better place. It was a time when the world would
+be a better place. It was a time when the world would be a better
+place. It was a time when the world would be a better place. It was
+a time when the world would be a better place.
+© Decoding Strategies – 3/9
+SAMPLING WITH TEMPERATURE (1)
+In order to activate sampling you have to set do_sample=True. To
+additionally use temperature you have to set the temperature. Also
+top_k has to be set to 0, as 50 is the default value
+Prompt: "Once upon a time"
+model.generate(tokenized_prompt, do_sample=True,
+temperature=0.7, top_k=0)
+Output: Once upon a time, we could have seen ourselves as a
+modern day, modern version of ourselves. Ken, who was
+assembled with great courage and bravery to fight for the cause of
+women’s reproductive rights, has been doing so for more than 15
+years, and his career is full of inspiring stories. He is a poet, a civil
+rights leader, a hard-nosed activist and a true American hero.
+© Decoding Strategies – 4/9
+SAMPLING WITH TEMPERATURE (2)
+If we set temperature to a super high value, the output distribution will
+approximate a uniform distribution. For temperature ! 0 the output
+distribution will have all the probability mass in the most probable token
+and generate() will be equivalent to greedy search
+Prompt: "Once upon a time"
+model.generate(tokenized_prompt, do_sample=True,
+temperature=10000000.0, top_k=0)
+Output: Once upon a time indicators Gran slew extrater rockedIA
+moaningJohn Chin knocking transgender Button nin forgiving
+submarine traveller efforts Pascal despairaways Hem Melvin
+Toryunn Amb velvet
+This output is as expected since with such a high temperature every
+token in the vocabulary will have the same probability
+© Decoding Strategies – 5/9
+TOP-K SAMPLING
+In order to activate top-k sampling you have to set do_sample=True
+and set top_k to a integer > 0. If you use top_k=1 it will again be
+equivalent to greedy search as only the most probable token is chosen
+Prompt: "Once upon a time"
+model.generate(tokenized_prompt, do_sample=True,
+top_k=10)
+Output: Once upon a time, he did not think he had a chance and
+turned to her and said:
+"’My dear, what do you mean by that? I know your father, but he is
+dead.’
+"So she said:
+’I knew it. I know your father, but I do not know his whereabouts.
+You know my mother.’
+© Decoding Strategies – 6/9
+TOP-P SAMPLING
+Set top_p to some float and do_sample=True to use top-p sampling.
+Using a very small value is equal to using greedy search. Using
+top_p=1.0 will consider all tokens
+Prompt: "Once upon a time"
+model.generate(tokenized_prompt, do_sample=True,
+top_p=0.7, top_k=0)
+Output: Once upon a time they arrived at the well of water, they
+saw that their creature was burning in flames. After they had
+brought their clothes back to the dry land, they were found that
+they had died in the burning body.
+© Decoding Strategies – 7/9
+CONTRASTIVE SEARCH
+For contrastive search you have to set penalty_alpha to a float and
+set top_k as previously mentioned. Remember we are not sampling
+here. For penalty_alpha=0 we only maximize the model confidence
+term and it becomes greedy search again. Using penalty_alpha=1
+we only care about the degeneration penalty term
+Prompt: "Once upon a time"
+model.generate(tokenized_prompt, do_sample=True,
+penalty_alpha=0.6, top_k=20)
+Output: Once upon a time, the man who had been the object of
+the most intense and most intense hatred, the most intense and
+most intense hatred, was the man who had been the object of the
+most intense and most intense hatred, and the man who had been
+the object of the most intense and most intense hatred.
+© Decoding Strategies – 8/9
+CONCLUSION
+In practice you wouldn’t use one decoding strategy in isolation
+You would have to play around with the different hyperparameters
+and decoding strategies until you get a good result
+But how do we determine if a generated text is good or not?
+For that there are several evaluation metrics ! next chapter
+© Decoding Strategies – 9/9
+Decoding Strategies
+Evaluation Metrics
+Learning goals
+Learn about evaluation metrics
+for open-ended text generation
+Get to know the different metrics
+with- and without a gold
+reference
+Get to know potential issues with
+some evaluation metrics
+HOW DO WE EVALUATE LLMs?
+How to choose the appropriate evaluation metric?
+Does the task have a gold reference?
+BLEU score Papineni et al., 2002
+ROUGE score Lin, 2004
+Are we dealing with open ended text generation without a gold
+reference?
+Diversity Su et al., 2022
+Coherence Su et al., 2022
+MAUVE Pillutla et al., 2021
+If you have the proper resources choose human evaluation
+© Decoding Strategies – 1 / 16
+BLEU SCORE (1)
+Given a task with a gold reference, e.g machine translation or text
+summarization, you compare the generated output with the given
+source reference to compute the BLEU score:
+Towards Data Science, Ketan Doshi
+Five out of eight 1-grams are correctly predicted:
+! p1 = 5/8
+© Decoding Strategies – 2 / 16
+BLEU SCORE (2)
+Towards Data Science, Ketan Doshi
+Four out of seven 2-grams are correctly predicted:
+! p2 = 4/7
+You keep doing this procedure until N n-grams and compute a weighted
+geometric average over the precision scores with weights wn:
+exp X
+N
+n=1
+wn · log(pn)
+!
+© Decoding Strategies – 3 / 16
+BLEU SCORE - BREVITY PENALTY
+In order to penalize very short predictions (it’s more likely for shorter
+sentences to achieve a good precision score) the BLEU score
+additionally has a brevity penalty term:
+BP =
+(
+1, if c > r
+e(1r/c)
+, if c  r
+With r being the reference corpus length and c the candidate
+corpus length
+The final formula is then:
+BLEU = BP · exp X
+N
+n=1
+wn · log(pn)
+!
+© Decoding Strategies – 4 / 16
+ROUGE SCORE
+The ROUGE (Recall-Oriented Understudy for Gisting Evaluation)
+is a metric commonly used for evaluating the quality of
+machine-generated text, particularly summaries
+ROUGE measures the similarity between the generated summary
+and one or more reference (human-written) summaries
+ROUGE includes multiple metrics, such as ROUGE-N (for
+n-grams), ROUGE-L (for longest common subsequence), and
+ROUGE-W (for weighted n-grams). Depending on the task, these
+metrics capture different aspects of summary quality, allowing a
+more comprehensive evaluation
+© Decoding Strategies – 5 / 16
+EXAMPLE: ROUGE-1 PRECISION
+Consider the following source sentence S and candidate summary C:
+S: The cat is on the mat.
+C: The cat and the dog.
+Using the ROUGE-N precision score with N = 1 you get:
+Three correctly predicted unigrams
+Total of number of unigrams in C is 5
+! ROUGE-1 precision = 3/5 = 0.6
+There are more ROUGE scores as mentioned earlier. You can find
+more details here: Medium, Fabio Chiusano
+© Decoding Strategies – 6 / 16
+METRICS WITHOUT A GOLD REFERENCE
+BLEU and ROUGE are both used for tasks that have a gold
+reference you can compare your prediction to
+In open ended text generation you just have a prompt and an
+output generated by the model
+You don’t have any gold reference to compare your output to
+Therefore you have to get a bit more creative with the choice of
+evaluation metrics
+© Decoding Strategies – 7 / 16
+DIVERSITY
+Su et al., 2022 define diversity in their paper, where they introduce
+contrastive search, as the generation repetition at different n-gram
+levels:
+Generation Repitition:
+Measures the sequence-level repitition as the portion of
+duplicate n-grams in the generated text
+For a generated text continuation xcont the repitition at n-gram
+level is defined as:
+rep-n = 100 ⇥
+✓
+1.0  |unique n-grams(xcont)|
+|total n-grams(xcont)|
+◆
+© Decoding Strategies – 8 / 16
+DIVERSITY (2)
+Diversity:
+Repitition at different n-gram levels:
+DIV = Y
+4
+n=2
+⇣
+1.0  rep-n
+100
+⌘
+Plugging in rep-n from the previous slide, this expression
+simplifies to:
+DIV = Y
+4
+n=2
+|unique n-grams(xcont)|
+|total n-grams(xcont)|
+A low diversity score suggests the model suffers from
+repitition, and a high diversity score means the
+model-generated text is lexically diverse
+© Decoding Strategies – 9 / 16
+COHERENCE
+This measure was also proposed by Su et al., 2022 as the cosine similarity
+between the sentence embeddings of the prompt xprompt and a
+generated text conitinuation xcont :
+They use pre-trained SimCSE sentence embeddings EMB(x)
+proposed by Gao et al., 2022 :
+COH(xcont , xprompt) = EMB(xprompt) · EMB(xcont)
+kEMB(xprompt)k · kEMB(xcont)k
+The higher the coherence-score the better the model-generated
+text fits to the given prompt
+© Decoding Strategies – 10 / 16
+MAUVE
+Pillutla et al., 2021
+A language model is an estimate Pˆ(x) of the probability
+distribution over sequences of text x = (x1, ..., x|x|), consisting of
+tokens xt belonging to a fixed vocabulary
+Given a context x1:t , a language model Pˆ and a stochastic
+decoding strategy we generate text by sampling
+xˆt+1 ⇠ Pˆ(·|x1:t), xˆt+2 ⇠ Pˆ(·|x1:t , xˆt+1), etc.
+The decoding strategy and the language model taken together
+define a distribution Q over text, which we call model distribution
+The goal of MAUVE is to measure the gap between the model
+distribution Q and the target distribution P
+© Decoding Strategies – 11 / 16
+SOURCES OF ERROR IN TEXT GENERATION
+The gap between Q and P arises from two sources of error
+Type I error: Q places high mass on text which is unlikely under P
+Type II error: Q cannot generate text which is plausible under P
+© Decoding Strategies – 12 / 16
+SOURCES OF ERROR IN TEXT GENERATION
+They formalize the two errors through the Kullback-Leibler
+divergence:
+KL(Q|P) penalizes Q if there is a text x that leads to a high
+Q(x) but a low P(x), which is the Type I error
+Similarly the Type II error is defined by KL(P|Q)
+Issue: both KL divergences are infinite if the supports of Q and P
+are not identical
+The authors overcome this issue by softly measuring the two
+errors with a mixture distribution:
+R = P(1  )Q for  2 (0, 1)
+(soft) Type I error: KL(Q, R)
+(soft) Type II error: KL(P, R)
+© Decoding Strategies – 13 / 16
+DIVERGENCE CURVE
+To capture all the possible values of the mixture weight  they vary
+ between 0 and 1 to generate a divergence curve:
+C(P, Q) = {(exp(cKL(Q|R)), exp(cKL(P|R)) : R = P + (1  )Q,  2 (0, 1)}
+MAUVE(P, Q) is the area under this divergence curve, it is a
+summary of the trade-off between Type I and II errors and lies in
+(0,1] (more details can be found in the paper Pillutla et al., 2021 )
+© Decoding Strategies – 14 / 16
+HUMAN EVALUATION
+Why Human Evaluation?
+Subjectivity of Quality: Human judgments are essential for
+evaluating the nuanced quality of text that automatic metrics might
+miss, such as humor, creativity, and relevance
+Key Considerations
+Evaluators: Use domain experts or crowdworkers, depending on
+the task complexity
+Evaluation Criteria:
+Fluency: Is the generated text grammatically correct and
+natural-sounding?
+Coherence: Does the text make logical sense?
+Diversity: Is the output lexically diverse?
+Challenges:
+Subjectivity: Different evaluators might have varying
+opinions, leading to inconsistency
+© Decoding Strategies – 15 / 16
+HUMAN EVALUATION
+Cost and Time: Human evaluation is resource-intensive
+Bias: Evaluators might bring in their biases, which can skew
+results
+© Decoding Strategies – 16 / 16

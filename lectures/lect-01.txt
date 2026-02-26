@@ -1,0 +1,545 @@
+A Primer in BERTology:
+Presented by: Mojtaba Valipour
+PhD student of Computer Science at Data Analytics Lab
+16/03/2020
+What we know about how BERT works
+Based on
+A Primer in BERTology: What we know about how BERT works,
+Anna Rogers, Olga Kovaleva, Anna Rumshisky, arXiv 2020
+CS 886 – Deep Learning for NLP – Ming Li
+Outline
+A Primer in BERTology PAGE 2
+BERT
+Language
+Knowledge
+Localizing
+Knowledge
+Conclusions
+Ref:
+1- A Primer in BERTology: What we know about how BERT works, A. Rogers, et. al., 2020
+2- https://www.youtube.com/watch?v=3VZZbKoXDVM
+IMAGE CREDIT: http://www.avengingforce.com/?p=871
+IMAGE CREDIT: www.picgifs.com, www.pinclipart.com
+A Stack of Transformer Encoder Layers
+WHAT IS BERT?
+A Primer in BERTology PAGE 3
+BERT Knowledge Conclusion
+A Primer in BERTology PAGE 4
+BERT ARCHITECTURE
+Ref:
+1- A Primer in BERTology: What we know about how BERT works, A. Rogers, et. al., 2020
+2- BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding, J. Dave et al. 2019
+• Task 1: Masked Language Modeling (MLM)
+• Task 2: Next Sentence Prediction (NSP)
+BERT Base: L=12, H=768, A=12, T: 110M
+BERT Large: L=24,H=1024,A=16,T:340M
+BERT Knowledge Conclusion
+A Primer in BERTology PAGE 5
+BERT ARCHITECTURE
+Ref:
+1- A Primer in BERTology: What we know about how BERT works, A. Rogers, et. al., 2020
+2- BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding, J. Dave et al. 2019
+• Task 1: Masked Language Modeling (MLM)
+• Task 2: Next Sentence Prediction (NSP)
+BERT Base: L=12, H=768, A=12, T: 110M
+BERT Large: L=24,H=1024,A=16,T:340M
+BERT Knowledge Conclusion
+A Primer in BERTology PAGE 6
+BERT TOKENIZER
+Ref:
+1- A Primer in BERTology: What we know about how BERT works, A. Rogers, et. al., 2020
+2- BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding, J. Dave et al. 2019
+3- https://medium.com/@makcedward/how-subword-helps-on-your-nlp-model-83dd1b836f46
+4- https://dvrtechnopark.wordpress.com/2014/07/21/string-tokenizer-in-java/
+A Primer in BERTology PAGE 7
+BPE (INFORMATION THEORY, 1994) BERT Knowledge Conclusion
+Tokenizers in NLP
+Ref:
+1- Neural Machine Translation of Rare Words with Subword Units, Sennrich, et al., 2015
+Problem: NMT models typically operate with a fixed vocabulary, but translation is an open-vocabulary problem.
+Intuition: Various word classes are translatable via smaller units than words
+Solution: Encoding rare and unknown word classes as sequences of subword units
+Named entities:
+Cognates and loanwords:
+Morphologically complex words:
+Hypothesis: A segmentation
+of rare words into
+appropriate subword units
+is sufficient to allow for the
+neural translation network
+to learn transparent
+translations.
+A Primer in BERTology PAGE 8
+BPE (INFORMATION THEORY, 1994) BERT Knowledge Conclusion
+Tokenizer in NLP
+Ref:
+1- Neural Machine Translation of Rare Words with Subword Units, Sennrich, et al., 2015
+2- A New Algorithm for Data Compression, Philip Gage, 1994
+3- https://en.wikipedia.org/wiki/Byte_pair_encoding
+4- https://leimao.github.io/blog/Byte-Pair-Encoding/
+Problem: NMT models typically operate with a fixed vocabulary, but translation is an open-vocabulary problem.
+Intuition: Various word classes are translatable via smaller units than words
+Solution: Encoding rare and unknown word classes as sequences of subword units
+BPE Data Compression:
+Aaabdaaabac
+A Primer in BERTology PAGE 9
+BPE (INFORMATION THEORY, 1994) BERT Knowledge Conclusion
+Tokenizer in NLP
+Ref:
+1- Neural Machine Translation of Rare Words with Subword Units, Sennrich, et al., 2015
+2- A New Algorithm for Data Compression, Philip Gage, 1994
+3- https://en.wikipedia.org/wiki/Byte_pair_encoding
+4- https://leimao.github.io/blog/Byte-Pair-Encoding/
+Problem: NMT models typically operate with a fixed vocabulary, but translation is an open-vocabulary problem.
+Intuition: Various word classes are translatable via smaller units than words
+Solution: Encoding rare and unknown word classes as sequences of subword units
+BPE Data Compression:
+Aaabdaaabac
+----------------
+ZabdZabac
+Z=aa
+A Primer in BERTology PAGE 10
+BPE (INFORMATION THEORY, 1994) BERT Knowledge Conclusion
+Tokenizer in NLP
+Ref:
+1- Neural Machine Translation of Rare Words with Subword Units, Sennrich, et al., 2015
+2- A New Algorithm for Data Compression, Philip Gage, 1994
+3- https://en.wikipedia.org/wiki/Byte_pair_encoding
+4- https://leimao.github.io/blog/Byte-Pair-Encoding/
+Problem: NMT models typically operate with a fixed vocabulary, but translation is an open-vocabulary problem.
+Intuition: Various word classes are translatable via smaller units than words
+Solution: Encoding rare and unknown word classes as sequences of subword units
+BPE Data Compression:
+Aaabdaaabac
+----------------
+ZabdZabac
+Z=aa
+----------------
+ZYdZYac
+Y=ab
+Z=aa
+A Primer in BERTology PAGE 11
+BPE (INFORMATION THEORY, 1994) BERT Knowledge Conclusion
+Tokenizer in NLP
+Ref:
+1- Neural Machine Translation of Rare Words with Subword Units, Sennrich, et al., 2015
+2- A New Algorithm for Data Compression, Philip Gage, 1994
+3- https://en.wikipedia.org/wiki/Byte_pair_encoding
+4- https://leimao.github.io/blog/Byte-Pair-Encoding/
+Problem: NMT models typically operate with a fixed vocabulary, but translation is an open-vocabulary problem.
+Intuition: Various word classes are translatable via smaller units than words
+Solution: Encoding rare and unknown word classes as sequences of subword units
+BPE Data Compression:
+Aaabdaaabac
+----------------
+ZabdZabac
+Z=aa
+----------------
+ZYdZYac
+Y=ab
+Z=aa
+BPE Segmentation Init:
+Vocabulary:
+{l, o, w, e, r, n, s, t, i, d}
+Dictionary:
+{5: l o w
+2: l o w e r
+6: n e w e s t
+3: w i d e s t}
+A Primer in BERTology PAGE 12
+BPE (INFORMATION THEORY, 1994) BERT Knowledge Conclusion
+Tokenizer in NLP
+Ref:
+1- Neural Machine Translation of Rare Words with Subword Units, Sennrich, et al., 2015
+2- A New Algorithm for Data Compression, Philip Gage, 1994
+3- https://en.wikipedia.org/wiki/Byte_pair_encoding
+4- https://leimao.github.io/blog/Byte-Pair-Encoding/
+Problem: NMT models typically operate with a fixed vocabulary, but translation is an open-vocabulary problem.
+Intuition: Various word classes are translatable via smaller units than words
+Solution: Encoding rare and unknown word classes as sequences of subword units
+BPE Data Compression:
+Aaabdaaabac
+----------------
+ZabdZabac
+Z=aa
+----------------
+ZYdZYac
+Y=ab
+Z=aa
+BPE Segmentation Init:
+Vocabulary:
+{l, o, w, e, r, n, s, t, i, d}
+Dictionary:
+{5: l o w
+2: l o w e r
+6: n e w e s t
+3: w i d e s t}
+Iter2:
+Vocabulary:
+{l, o, w, e, r, n, s, t, i, d, es}
+Dictionary:
+{5: l o w
+2: l o w e r
+6: n e w es t
+3: w i d es t}
+A Primer in BERTology PAGE 13
+BPE (INFORMATION THEORY, 1994) BERT Knowledge Conclusion
+Tokenizer in NLP
+Ref:
+1- Neural Machine Translation of Rare Words with Subword Units, Sennrich, et al., 2015
+2- A New Algorithm for Data Compression, Philip Gage, 1994
+3- https://en.wikipedia.org/wiki/Byte_pair_encoding
+4- https://leimao.github.io/blog/Byte-Pair-Encoding/
+Problem: NMT models typically operate with a fixed vocabulary, but translation is an open-vocabulary problem.
+Intuition: Various word classes are translatable via smaller units than words
+Solution: Encoding rare and unknown word classes as sequences of subword units
+BPE Data Compression:
+Aaabdaaabac
+----------------
+ZabdZabac
+Z=aa
+----------------
+ZYdZYac
+Y=ab
+Z=aa
+Iter2:
+Vocabulary:
+{l, o, w, e, r, n, s, t, i, d, es}
+Dictionary:
+{5: l o w
+2: l o w e r
+6: n e w es t
+3: w i d es t}
+Iter3:
+Vocabulary:
+{l, o, w, e, r, n, s, t, i, d, es, est}
+Dictionary:
+{5: l o w
+2: l o w e r
+6: n e w est
+3: w i d est}
+BPE Segmentation Init:
+Vocabulary:
+{l, o, w, e, r, n, s, t, i, d}
+Dictionary:
+{5: l o w
+2: l o w e r
+6: n e w e s t
+3: w i d e s t}
+A Primer in BERTology PAGE 14
+BPE (INFORMATION THEORY, 1994) BERT Knowledge Conclusion
+Tokenizer in NLP
+Ref:
+1- Neural Machine Translation of Rare Words with Subword Units, Sennrich, et al., 2015
+2- A New Algorithm for Data Compression, Philip Gage, 1994
+3- https://en.wikipedia.org/wiki/Byte_pair_encoding
+4- https://leimao.github.io/blog/Byte-Pair-Encoding/
+Problem: NMT models typically operate with a fixed vocabulary, but translation is an open-vocabulary problem.
+Intuition: Various word classes are translatable via smaller units than words
+Solution: Encoding rare and unknown word classes as sequences of subword units
+BPE Data Compression:
+Aaabdaaabac
+----------------
+ZabdZabac
+Z=aa
+----------------
+ZYdZYac
+Y=ab
+Z=aa
+BPE Segmentation Init:
+Vocabulary:
+{l, o, w, e, r, n, s, t, i, d}
+Dictionary:
+{5: l o w
+2: l o w e r
+6: n e w e s t
+3: w i d e s t}
+Iter4:
+Vocabulary:
+{l, o, w, e, r, n, s, t, i, d, es, est,lo}
+Dictionary:
+{5: lo w
+2: lo w e r
+6: n e w est
+3: w i d est}
+Iter3:
+Vocabulary:
+{l, o, w, e, r, n, s, t, i, d, es, est}
+Dictionary:
+{5: l o w
+2: l o w e r
+6: n e w est
+3: w i d est}
+BERT Knowledge Conclusion
+A Primer in BERTology PAGE 15
+BERT TOKENIZER
+Ref:
+1- A Primer in BERTology: What we know about how BERT works, A. Rogers, et. al., 2020
+2- BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding, J. Dave et al. 2019
+3- https://medium.com/@makcedward/how-subword-helps-on-your-nlp-model-83dd1b836f46
+4- https://dvrtechnopark.wordpress.com/2014/07/21/string-tokenizer-in-java/
+5- Mike Schuster and Kaisuke Nakajima. 2012. Japanese and korean voice search. In Proc. of ICASSP
+Wordpiece Algorithm: Wordpiece model uses a
+likelihood instead of frequency.
+1. Prepare a large enough training data (i.e. corpus)
+2. Define a desired subword vocabulary size
+3. Split word to sequence of characters
+4. Build a languages model based on step 3 data
+5. Choose the new word unit out of all the possible ones
+that increases the likelihood on the training data the
+most when added to the model.
+6. Repeating step 5 until reaching subword vocabulary
+size which is defined in step 2 or the likelihood
+increase falls below a certain threshold.
+What is inside BERT?
+LANGUAGE KNOWLEDGE
+A Primer in BERTology PAGE 16
+BERT Knowledge Conclusion
+A Primer in BERTology PAGE 17
+BERT EMBEDDING
+Ref:
+1- A Primer in BERTology: What we know about how BERT works, A. Rogers, et. al., 2020
+2- http://jalammar.github.io/illustrated-bert/
+• BERT Representation are contextualized, form distinct and clear word senses clusters (Wiedemann et al. 2019)
+• Representation of the same words varies depending on position of the sentence likely due to NSP
+objective. (Mickus et al., 2019)
+• Later BERT layers produce more context specific representations (Ethayarajh et al. 2019)
+KEY INSIGHTS:
+BERT Knowledge Conclusion
+A Primer in BERTology PAGE 18
+BERT KNOWLEDGE
+Ref:
+1- A Primer in BERTology: What we know about how BERT works, A. Rogers, et. al., 2020
+2- https://www.youtube.com/watch?v=3VZZbKoXDVM
+3- https://github.com/john-hewitt/structural-probes
+• BERT Representation are hierarchical
+rather than linear (Lin et. al., 2019)
+• BERT Embeddings encode information about
+parts of speech, syntactic chunks and roles.
+(Tenney et. al. 2019 and Liu et al. 2019)
+• BERT knowledge of syntax is partial
+(since probing not works for long distant
+parent nodes). (Liu et al. 2019)
+• Syntactic structure is not directly
+encoded in self-attention weights, but
+they can be transformed to reflect it.
+KEY INSIGHTS:
+BERT Knowledge Conclusion
+A Primer in BERTology PAGE 19
+BERT KNOWLEDGE
+Ref:
+1- A Primer in BERTology: What we know about how BERT works, A. Rogers, et. al., 2020
+2- https://www.youtube.com/watch?v=3VZZbKoXDVM
+3- https://github.com/john-hewitt/structural-probes
+• BERT Representation are hierarchical
+rather than linear (Lin et. al., 2019)
+• BERT Embeddings encode information about
+parts of speech, syntactic chunks and roles.
+(Tenney et. al. 2019 and Liu et al. 2019)
+• BERT knowledge of syntax is partial
+(since probing not works for long distant
+parent nodes). (Liu et al. 2019)
+• Syntactic structure is not directly
+encoded in self-attention weights, but
+they can be transformed to reflect it.
+KEY INSIGHTS:
+BERT Knowledge Conclusion
+A Primer in BERTology PAGE 20
+BERT KNOWLEDGE
+Ref:
+1- A Primer in BERTology: What we know about how BERT works, A. Rogers, et. al., 2020
+2- https://www.youtube.com/watch?v=3VZZbKoXDVM
+3- https://nlp.stanford.edu//~johnhew//structural-probe.html
+4- What do you learn from context? Probing for sentence structure in contextualized word representations, Ian Tenney et al., ICLR 2019
+• BERT takes subject-predicate agreement into
+account when performing the cloze task.
+(Goldberg 2019)
+• BERT doesn’t understand negation and is
+insensitive to malformed input. No predictions
+change even with shuffled word order, truncated
+sentences, removed subjects and objects. (Ettinger,
+2019)
+• BERT encodes information about entity types,
+relations, semantic roles, and proto-roles.
+(Tenney et al. 2019)
+• BERT struggles with representation of numbers
+maybe because of wordpiece tokenization. (Wallace et
+al. 2019)
+KEY INSIGHTS:
+Subject Predicate
+BERT Knowledge Conclusion
+A Primer in BERTology PAGE 21
+BERT KNOWLEDGE
+Ref:
+1- A Primer in BERTology: What we know about how BERT works, A. Rogers, et. al., 2020
+2- https://www.youtube.com/watch?v=3VZZbKoXDVM
+3- https://nlp.stanford.edu//~johnhew//structural-probe.html
+• For some relation types, vanilla BERT is competitive with methods relying on knowledge bases.
+(Petroni et al. 2019)
+• BERT cannot reason based on its word knowledge. It knows that people can walk into houses, and
+that houses are big, but it cannot infer that houses are bigger than people. (Forbes et al. 2019)
+KEY INSIGHTS:
+BERT Knowledge Conclusion
+A Primer in BERTology PAGE 22
+LOCALIZING BERT LINGUISTIC KNOWLEDGE
+Ref:
+1- A Primer in BERTology: What we know about how BERT works, A. Rogers, et. al., 2020
+2- https://www.youtube.com/watch?v=3VZZbKoXDVM
+3- https://nlp.stanford.edu//~johnhew//structural-probe.html
+Attention weight: How much a particular word will be weighted when computing the next representation for the
+current word. (Clark et al. 2019)
+KEY INSIGHTS:
+• Most self-attention heads do not directly encode any non-trivial linguistic information since less
+than half of them had the heterogeneous pattern maybe due to overparametrization. (Kovaleva et al. 2019)
+BERT Knowledge Conclusion
+A Primer in BERTology PAGE 23
+LOCALIZING BERT LINGUISTIC KNOWLEDGE
+Ref:
+1- A Primer in BERTology: What we know about how BERT works, A. Rogers, et. al., 2020
+2- https://www.youtube.com/watch?v=3VZZbKoXDVM
+3- https://nlp.stanford.edu//~johnhew//structural-probe.html
+Attention weight: How much a particular word will be weighted when computing the next representation for the
+current word. (Clark et al. 2019)
+KEY INSIGHTS:
+• Most self-attention heads do not directly encode any non-trivial linguistic information since less
+than half of them had the heterogeneous pattern maybe due to overparameterization. (Kovaleva et al. 2019)
+• Some BERT attention heads seems to specialize in certain types of syntactic relations. (Htut et
+al. 2019, Clark et al. 2019) Clark et al. identify a BERT head that can be directly used as a classifier to perform
+coreference resolution on par with a rule-based system.
+• No single head has the complete syntactic tree information. (Htut et al. 2019, Clark et al. 2019)
+• Even when attention heads specialize in tracking semantic relations, they do not necessarily
+contribute to BERT’s performance on relevant tasks. Authors identified two heads of base BERT, in
+which self-attention maps were closely aligned with annotations of core frame semantic relations. Although
+such relations should have been instrumental to tasks such as inference, a head ablation study showed that
+these heads were not essential for BERT’s success on GLUE tasks. (Kovaleva et al. 2019, Baker et al. 1998)
+BERT Knowledge Conclusion
+A Primer in BERTology PAGE 24
+BERT LAYERS
+Ref:
+1- A Primer in BERTology: What we know about how BERT works, A. Rogers, et. al., 2020
+2- https://www.youtube.com/watch?v=3VZZbKoXDVM
+3- https://github.com/john-hewitt/structural-probes
+• Lower layers have the most linear word
+order information. Lin et al. (2019) report a
+decrease in the knowledge of linear word order
+around layer 4 in BERT-base accompanied by
+increased knowledge of hierarchical sentence
+structure.
+• Syntactic information is the most
+prominent in the middle BERT layers. The
+middle layers of Transformers are overall the
+best-performing and the most transferable
+across tasks. (Liu et al. 2019)
+• The final layers of BERT are the most
+task-specific.
+KEY INSIGHTS: Each column represents a probing task, and each row represents a contextualizer layer. 
+BERT Knowledge Conclusion
+A Primer in BERTology PAGE 25
+BERT PRE-TRAINING
+Ref:
+1- A Primer in BERTology: What we know about how BERT works, A. Rogers, et. al., 2020
+2- https://www.youtube.com/watch?v=3VZZbKoXDVM
+3- https://github.com/john-hewitt/structural-probes
+• Removing NSP does not hurt or slightly
+improves task performance. (Liu et al.
+2019)
+• Dynamic masking slightly improves on
+BERT’s MLM. (Liu et al. 2019)
+• It is possible to integrate external knowledge
+into BERT like entity embedding as input as in
+E-BERT (Poerner et al. 2019) and ERNIE
+(Zhang et al. 2019)
+• SemBERT (Zhang et al. 2020) integrates
+semantic role information with BERT
+representations.
+KEY INSIGHTS:
+BERT Knowledge Conclusion
+A Primer in BERTology PAGE 26
+BERT ARCHITECTURE
+Ref:
+1- A Primer in BERTology: What we know about how BERT works, A. Rogers, et. al., 2020
+2- https://www.youtube.com/watch?v=3VZZbKoXDVM
+3- https://github.com/john-hewitt/structural-probes
+• The number of heads was not as significant as the
+number of layers. (Wang et al. 2019)
+• Larger hidden representation size was
+consistently better, but the gains varied by setting.
+• Large-batch training (8k/32k) improves both the
+language model perplexity and downstream task
+performance. (Liu et al. 2019, Yo et al. 2019)
+• Normalizing (centered around zero) embedding
+vector of [CLS] stabilizes the training leading to a
+performance gain on text classification task. (Zhou et al.
+2019)
+KEY INSIGHTS:
+BERT Knowledge Conclusion
+A Primer in BERTology PAGE 27
+OVERPARAMETRIZATION
+Ref:
+1- A Primer in BERTology: What we know about how BERT works, A. Rogers, et. al., 2020
+2- https://www.youtube.com/watch?v=3VZZbKoXDVM
+3- https://github.com/john-hewitt/structural-probes
+• All but a few Transformer heads could be pruned
+without significant losses in performance. (Voita
+et al. 2019)
+• Most heads in the same layer of BERT show
+similar self-attention patterns perhaps related to the
+fact that the output of all self-attention heads in a layer
+passed through the same MLP. (Clark et al. 2019)
+• Depending on the task, some BERT heads/layers are
+not only useless, but also harmful to the
+downstream task performance. (Michel et al. 2019)
+• Clark et al. 2019 suggests that one of the possible reason
+why BERT ends with redundant heads and layers, is the
+use of attention dropouts.
+KEY INSIGHTS:
+Why knowledge distillation and quantization can efficiently compressed BERT
+BERT Knowledge Conclusion
+A Primer in BERTology PAGE 28
+BERT COMPRESSION
+Ref:
+1- A Primer in BERTology: What we know about how BERT works, A. Rogers, et. al., 202
+BERT Knowledge Conclusion
+A Primer in BERTology PAGE 29
+MULTILINGUAL BERT
+Ref:
+1- A Primer in BERTology: What we know about how BERT works, A. Rogers, et. al., 2020
+2- https://www.youtube.com/watch?v=3VZZbKoXDVM
+3- https://github.com/john-hewitt/structural-probes
+• Except in language generation (Ronnqvist et al.
+2019), mBERT performs surprisingly well in zeroshot transfer on many tasks. (Wu and Dredze, 2019;
+Pires et al. 2019)
+• The model seems to naturally learn high-quality
+cross-lingual word alignments. (Libovicky et al.
+2019)
+• mBERT is simply trained on a multilingual copus, with no
+language IDs, but mBERT encodes language
+identities. (Wu and Dredze, 2019, Libovicky et al. 2019)
+• It is possible to freeze the Transformer weights
+and retrain only the input embeddings. (Artetxe et
+al. 2019)
+KEY INSIGHTS:
+Multilingual BERT (mBERT) was trained on Wikipedia in 104 languages. 
+BERT Knowledge Conclusion
+A Primer in BERTology PAGE 30
+CONCLUSION
+Ref:
+1- A Primer in BERTology: What we know about how BERT works, A. Rogers, et. al., 2020
+2- https://www.youtube.com/watch?v=3VZZbKoXDVM
+3- https://github.com/john-hewitt/structural-probes
+• Benchmark that require verbal reasoning. While
+BERT enabled breakthroughs on many NLP benchmarks,
+a growing list of analysis papers are showing that its
+verbal reasoning abilities are not as impressive as it
+seems. (McCoy et al. 2019, Zellers et al. 2019, Si et al.
+2019, Rogers et al. 2020, Sugawara et al. 2020)
+• Developing methods to teach reasoning.
+• Learning what happens at inference time. At the
+moment, we know that the knowledge in BERT does not
+necessarily get used in downstream tasks. (Kovaleva et al.
+2019)
+KEY INSIGHTS:
+Questions
+A Primer in BERTology PAGE 31
+HikingArtist.com Youtube Thomas Seager
+A Primer in BERTology PAGE 32

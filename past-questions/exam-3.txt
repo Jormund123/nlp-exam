@@ -1,0 +1,72 @@
+NLP EXAM PROTOCOL
+(NOTE: The numerical questions given below aren’t the exact exam questions but almost
+along the same type)
+TASK 1: BYTE PAIR ENCODING
+Let us consider the sentences:
+'he had a cat' and 'the cat is sitting on the mat'
+We can build the vocabulary of characters as follows:
+['a', 'c', 'd', 'e', 'g', 'h', 'i', 'm', 'n', 'o', 's', 't']
+a) What will be the next three character merges for the tokenization? Illustrate the process.
+b) Write down the tokenized sentences.
+(In the exam a very similar question to this, the twist being - now you also have some
+missing characters in the vocabulary and you have to take them into account with special
+token <UNK> while doing the BPE algorithm)
+TASK 2: PREPROCESSING
+Given the following sentence:
+Good muffins are going to cost $3.99 in New York, but they
+are becoming more expensive at the John F. Kennedy Airport.
+a) Which tokenization problems do you expect? Propose a solution for each.
+b) Write the lemmatized version of the given sentence.
+(Very similar question in exam)
+TASK 3: GREEDY DECODING VS BEAM SEARCH
+Given the probability graph below, what will be the first three words generated
+by the greedy search ?
+How will this change (what will be the first three words) with beam search ?
+(In the exam a very similar question to this, but instead of the graph the conditional
+probability values were given and we had to make the graph on our own)
+TASK 4: ROUGE SCORE
+a) Calculate the ROUGE-2 score (ROUGE-2 recall) for the following
+automatically produced story summary:
+- the new iPhone 15 was released with improved battery life
+Compared to the following two human reference summaries:
+- the iPhone 15 is released with a better battery
+- the new iPhone 15 was improved by battery life and camera features
+b) Write down the formula you used.
+(Very similar question in exam)
+TASK 5: APPROXIMATE PARAMETER COUNT
+(A numerical related to this formula)
+TASK 6: TF-IDF
+Your dataset consists of three documents. Each of the documents contains only one
+sentence.
+Document 1: The car is driven on the road.
+Document 2: The truck is driven on the highway.
+Document 3: The car is being washed.
+a) Complete the term-document table below for documents 1 and 2.
+b) Given the term-document table below, calculate the TF-IDF for the words
+“truck” and “driven” in document 2.
+TF-IDF(truck) =
+TF-IDF(driven) =
+c) What does the result tell you about these words?
+(Very similar question in exam)
+TASK 7: COSINE SIMILARITY
+a) Given the word frequency vectors from TASK 6, compute the cosine similarity between
+the words “The” and “car”, and between the words “car” and “truck”.
+b) What does the result tell you about the similarity of these words ?
+(In the exam a very similar question to this, but instead of calculating cosine similarity
+between words we had to do it between documents)
+TASK 8: LECTURE QUESTIONS
+a) What are LLM agents?
+b) Training method for Multilingual Language Model and mention one problem and solution to it?
+c) What is “In-context” learning, which prompting method it comes under?
+d) What is “Let’s think step by step” learning, which prompting method it comes under?
+e) What is sub-word tokenization? Name other methods too.
+f) How BERT is different from other LLM models? Mention one drawback as well.
+g) Explain which key insights (at least 2) give the transformer architecture the biggest
+advantage over an RNN.
+h) Which design problem do we solve by adding “Masked self-attention” and “Positional
+encodings” in transformer architecture?
+i) What is the temperature parameter good for and what’s the meaning of its value?
+j) What is instruction tuning good for?
+k) Explain the difference between model fine-tuning, instruction tuning, and prompting.
+(….2 more theoretical questions related to word embedding, transformer and BERT
+architecture)

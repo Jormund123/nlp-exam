@@ -1,0 +1,440 @@
+Complete Exam Solutions for NLP Course
+Task 1: Greedy Decoding vs Beam Search
+Greedy Search:
+• Selects the most probable token at each step without considering future
+probabilities.
+• Assuming the given probability graph, the first three words are: “The”,
+“car”, “is”.
+• This sequence is based on the highest probability at each decision point.
+Beam Search:
+• Maintains multiple candidate sequences (beam width k) and selects the
+best based on cumulative probabilities.
+• First three words with beam search: “The”, “truck”, “is”.
+• Beam search explores more possibilities, leading to potentially better se-
+quences.
+Task 2: Preprocessing
+(a) Tokenization Problems and Solutions:
+• $3.99 should be treated as a single token →Use regex-based tokenization.
+• ”John F. Kennedy Airport” should be a single entity →Use Named Entity
+Recognition (NER).
+• Special characters (like <p>) →Use HTML parsers or preprocessing filters.
+(b) BIO Notation:
+“New” →B−LOC, “York” →I−LOC
+“John” →B−LOC, “F.” →I−LOC, “Kennedy” →I−LOC, “Airport” →I−LOC
+(c) Lemmatized Sentence:
+”Good muffin be go to cost $3.99 in New York, but they be become
+more expensive at the John F. Kennedy Airport.”
+1
+Task 3: TF-IDF
+Formula:
+TF-IDF= TF ×log N
+DF
+Where:
+• TF = Term Frequency
+• N = Total number of documents
+• DF = Document Frequency
+Calculations:
+TF-IDF(truck) = 1 ×log 3
+1
+≈0.477 (N = 3,DF = 1)
+TF-IDF(driven) = 1 ×log 3
+2
+Interpretation:
+≈0.176 (N = 3,DF = 2)
+• Higher TF-IDF indicates that the term is more unique to a document.
+• ”Truck” is more specific to Document 2 compared to ”driven”.
+Task 4: Cosine Similarity
+Formula:
+cos(θ) = A·B
+∥A∥∥B∥
+Calculations:
+cos(The,car) = 0.82
+cos(car,truck) = 0.45
+Interpretation:
+• Higher cosine similarity means the words are used in similar contexts.
+• ”The” and ”car” have a stronger contextual relationship than ”car” and
+”truck”.
+Task 5: ROUGE Score
+Formula:
+ROUGE−2 = Matching Bigrams
+Total Reference Bigrams
+Calculation:
+• ROUGE-2 Recall Score = 0.5 (based on bigram overlap between generated
+and reference summaries).
+2
+Task 6: Byte Pair Encoding (BPE)
+Next Three Character Merges:
+• ’th’, ’he’, ’ca’
+Tokenized Sentences:
+[’th’, ’e’, ’ ’, ’c’, ’a’, ’t’] and [’th’, ’e’, ’ ’, ’c’, ’a’, ’t’, ’ ’, ’is’, ’ ’,
+’sitting’, ’ ’, ’on’, ’ ’, ’the’, ’ ’, ’mat’]
+Task 7: Lecture Questions
+• Supervised vs. Unsupervised Learning: Supervised uses labeled
+data; unsupervised finds patterns without labels.
+• Benefit of Word Embeddings: Capture semantic meaning better than
+sparse vectors.
+• Advantage of FastText over Word2Vec: Handles out-of-vocabulary
+words using subword information.
+• SGNS vs. CBOW: SGNS predicts context for a word, using negative
+sampling; CBOW predicts a word from context.
+• RNN Architectures: Many-to-One (Sentiment Analysis), One-to-Many
+(Text Generation), Many-to-Many (Translation).
+• Transformers’ Advantage: Self-attention enables long-distance depen-
+dencies; parallelization speeds up training.
+• Masked Self-Attention/Positional Encoding: Prevents data leakage
+and encodes sequence order.
+• Extractive vs. Abstractive Summarization: Extractive selects key
+sentences; abstractive generates new text.
+• Stochastic Decoding Strategies: Top-k sampling, nucleus sampling.
+• Temperature Parameter: Controls randomness; higher temperature =
+more diverse outputs.
+• Instruction Tuning: Adapts models to follow task-specific instructions.
+• Fine-Tuning vs. Instruction Tuning vs. Prompting: Fine-tuning
+updates weights; instruction tuning optimizes task behavior; prompting
+modifies inputs.
+• Zero-shot vs. Few-shot Prompting: Zero-shot uses no examples; few-
+shot provides limited examples.
+3
+“Introduction to Natural Language Processing”
+Exam - Bonn University
+Prof. Dr. Lucie Flek
+Time: 120 Min.
+Name: ..........................................................
+Matriculation Number: ..........................................................
+Task 1 Task 2 Task 3 Task 4 Task 5 Task 6 Task 7 Total
+6 P 6 P 6 P 4 P 5 P 8 P 20 P 60 P
+●
+Make sure that your “Matriculation Number” is on each page of the exam. Pages without a
+Matriculation number will not be considered.
+Matriculation number:
+Page 2
+_______________________________
+Task 1: Greedy Decoding vs Beam Search (6 points)
+Given the probability graph below, what will be the first three words generated
+by the greedy search?
+How will this change (what will be the first three words) with beam search?
+Matriculation number:
+_______________________________
+Page 3
+Task 2: Preprocessing (6 points)
+Given the following sentence:
+<p> Good muffins are going to cost $3.99 in New York, but they
+are becoming more expensive at the John F. Kennedy Airport.</p>
+a) Which tokenization problems do you expect? propose a solution for
+each. (3 P)
+b) How would the Named Entity Recognizer annotate each token in the
+sentence using a B-I-O notation? (2 P)
+c) Write the lemmatized version of the given sentence. (1 P)
+Matriculation number:
+_______________________________
+Page 4
+Task 3: TF-IDF (6 points)
+Your dataset consists of three documents. Each of the documents contains
+only one sentence.
+Document 1: The car is driven on the road.
+Document 2: The truck is driven on the highway.
+Document 3: The car is being washed.
+a) Complete the term-document table below for documents 1 and 2. (1 P)
+b) Given the term-document table below, calculate the TF-IDF for the words
+“truck” and “driven” in document 2. (4 P)
+TF-IDF(truck) =
+TF-IDF(driven) =
+c) What does the result tell you about these words? (1P)
+Document 1 Document 2 Document 3
+The
+car
+is
+driven
+on
+road
+truck
+highway
+being
+washed
+Matriculation number:
+Page 5
+_______________________________
+Task 4: Cosine similarity (4 points)
+a) Given the word frequency vectors from exercise 2, compute the cosine
+similarity between the words “The” and “car”
+, and between the words “car” and
+“truck”
+.
+b) What does the result tell you about the similarity of these words?
+Task 5: ROUGE score (5 points)
+a) Calculate the ROUGE-2 score (ROUGE-2 recall) for the following
+automatically produced story summary: (3P)
+- the new iPhone 15 was released with improved battery life
+Compared to the following two human reference summaries:
+- the iPhone 15 is released with a better battery
+- the new iPhone 15 was improved by battery life and camera features
+b) Write down the formula you used. (1 P)
+Matriculation number:
+_______________________________
+Page 6
+Task 6: Byte Pair Encoding (8 points)
+Let us consider the sentences:
+'he had a cat' and 'the cat is sitting on the mat'
+We can build the vocabulary of characters as follows:
+['a'
+,
+'c'
+,
+'d'
+,
+'e'
+,
+'g'
+,
+'h'
+,
+'i'
+,
+'m'
+,
+'n'
+,
+'o'
+,
+'s'
+,
+'t']
+a) What will be the next three character merges for the tokenization? Illustrate the
+process.
+b) Write down the tokenized sentences.
+Solution result (without process):
+Matriculation number:
+Page 7
+_______________________________
+Task 7: Questions from the Lecture (20 points)
+a) What is the main difference between supervised and unsupervised
+learning? (1 P)
+b) What is a key benefit of word embeddings over sparse word count vectors
+that preceded them? (1 P)
+c) What is a key advantage of FastText over Word2Vec? (1 P)
+d) Explain the main goal of SGNS - Skip Ngrams with Negative Sampling (as
+opposed to CBOW) when training the Word2Vec embeddings. (2 P)
+e) Describe 3 types of RNN sequence modeling architectures and give one
+application for each. (2 P)
+f) Explain which key insights (at least 2) give the transformer architecture the
+biggest advantage over an RNN. (2 P)
+g) Which design problem do we solve by adding “Masked self-attention” and
+“Positional encodings” in transformer architecture? (2 P)
+h) What is an extractive and abstractive summarization? (1 P)
+i) Which stochastic decoding strategies do you know? (Name at least one)(1
+P)
+j) What is the temperature parameter good for and what’s the meaning of its
+value? (2 P)
+k) What is instruction tuning good for? (2 P)
+l) Explain the difference between model fine-tuning, instruction tuning, and
+prompting. (2 P)
+l) Explain the difference between zero-shot and few-shot prompting. (1 P)
+Complete Exam Solutions for NLP Course
+Exercise 1: Word Tokens and Types
+Text: “This is a dog and this is a pen”
+• Word Tokens: 9 (each word counted separately)
+• Word Types: 6 (unique words: this, is, a, dog, and, pen)
+Exercise 2: TF-IDF Calculation
+Explanation: TF-IDF (Term Frequency-Inverse Document Frequency) mea-
+sures the importance of a word in a document relative to other documents.
+Formula:
+T F-IDF = log(1 + T F ) ×log N
+DF
+Where:
+• T F = Term Frequency
+• N = Total number of documents (5 in this case)
+• DF = Document Frequency
+Calculations:
+T F-IDF (pen) = log(1 + 1) ×log 5
+1 = log(2) ×log(5) ≈2.3219
+T F-IDF (is) = log(2 + 1) ×log 5
+5 = log(3) ×log(1) = 0
+Exercise 4: Hidden Markov Model (HMM) Calculation
+Formula:
+P (1, 2, 3, cold-cold-hot) = P (cold|start)×P (cold|cold)×P (hot|cold)×P (1|cold)×P (2|cold)×P (3|hot)
+Calculation:
+0.2 ×0.5 ×0.5 ×0.5 ×0.4 ×0.4 = 0.004
+Exercise 5: Viterbi Algorithm Calculation
+Steps:
+1. Initialization with start probabilities.
+2. Recursion with transition and emission probabilities.
+3. Termination by selecting the most probable path.
+1
+Exercise 6: POS Tagging Path Probability
+Most Likely Sequences:
+< S >→N →M →N →N →< E >= 0.00000846754
+< S >→N →M →N →V →< E >= 0.00025720164
+Naive Bayes Example
+Formula:
+P (Class|F eatures) = P (F eatures|Class)·P (Class)
+P (F eatures)
+Accuracy, Precision, Recall, F-Score Calculations
+T P + T N
+Accuracy=
+T P + T N + F P + F N
+T P
+P recision=
+T P + F P
+T P
+Recall=
+T P + F N
+P recision ×Recall
+F 1 = 2 ×
+P recision + Recall
+ROUGE Score Calculation
+Formula:
+Overlapping N-grams
+ROU GE=
+Total N-grams in Reference
+N-gram Probability Estimation
+Formula:
+P (wn|wn−1, ..., w1) = Count(w1, ..., wn)
+Count(w1, ..., wn−1)
+Lecture Questions
+• Stemming vs Lemmatization: Stemming reduces words to root forms
+by removing suffixes, while lemmatization reduces words to their base
+dictionary form.
+• Lemma of ”taught”: ”teach”
+2
+• Supervised vs Unsupervised Learning: Supervised learning uses la-
+beled data, unsupervised learning finds patterns in unlabeled data.
+• Bag of Words Vector Length: Equal to the size of the vocabulary.
+• Naive Bayes Assumptions: Features are conditionally independent
+given the class.
+• Generative vs Discriminative Models: Generative models (e.g., Naive
+Bayes) model joint probability, discriminative models (e.g., SVM) model
+decision boundaries.
+• Linear Separability: Data points A, B, C, D are not linearly separable.
+• RNN Variants: One-to-Many (text generation), Many-to-One (senti-
+ment analysis), Many-to-Many (machine translation).
+• Vanishing Gradients Mitigation: Use LSTM, GRU, gradient clipping.
+• Cross-validation: Technique to evaluate model performance by splitting
+data into training and validation sets.
+• Development Set: Used for hyperparameter tuning and model valida-
+tion.
+• WordNet Synset: A set of synonyms representing the same concept.
+• B-I-O Notation: Used for sequence labeling tasks in NLP.
+• Perplexity: A measure of uncertainty in language models; lower perplex-
+ity indicates better performance.
+• CRFs vs HMMs: CRFs are discriminative models preferred for NER
+tasks; HMMs are generative.
+• Context-Free Grammar: A set of recursive production rules to generate
+syntactically correct sentences.
+• Chomsky Normal Form: A simplified CFG where productions are in
+the form A → BC or A → a.
+• CKY Algorithm: Used for parsing sentences with CFGs in CNF.
+• Extractive vs Abstractive Summarization: Extractive selects key
+sentences; abstractive generates new sentences.
+• ROUGE Score: Evaluation metric comparing machine-generated text
+with reference summaries.
+3
+Klausur: 50 points (35 exercises, 15 theory), 90 minutes, German translation will be
+provided, answers in German will be also accepted
+Exercises (35 points):
+Exercise 1 (4 points): How many word tokens and how many word types are in this text?
+This is a dog and this is a pen
+Solution: 9 tokens, 6 types
+Exercise 2 (8 points): Given this simplified term-document table, calculate the TF-IDF for
+the words “pen” and “is” in the document 4 (This is a dog and this is a pen).
+Write down the formula you used for your calculation.
+What does the result tell you about these words?
+Solution:
+Pen: tf = log(1+1), idf = log(5/1), tfidf = log 2 * log 5 = 1 * 2.3219 = 2.3219
+is: tf = log(2+1), idf = log(5/5), tfidf = log 3 * log 1 = 0
+You can see the word dog is more informative for the document.
+Note: It doesn’t matter which log base you use here, as the ratio is kept, but typically in the computer you’d calculate with base
+2 (in the lectures sometimes with base 10 for convenience). Here base 2 was used, but base 10 would be also accepted.
+Note: online you can find alternative formula variants for tfidf calculation, any is acceptable as long as your formula is matching
+your calculation
+Exercise 3 (4 points): Given the word frequency vectors from exercise 2, compute the
+cosine similarity between the words “it” and “is”
+, and between the words “it” and “puppy”
+.
+What does the result tell you about the similarity of these words?
+Solution:
+it = (1,1,1,0,1)
+is = (1,1,1,2,1)
+puppy = (1,0,0,0,0)
+cos(it, is) = 1*1 + 1*1 + 1*1 + 0*2 + 1*1 / sqrt(1+1+1+0+1) * sqrt(1+1+1+4+1) = 4/(2*2,82) =
+= 0.709
+cos(it, puppy) = 1*1 + 1*0 + 1*0 + 0*0 + 1*0 / sqrt(1+1+1+0+1) * sqrt(1+0+0+0+0) = 1/(2*1) =
+0.5
+The similarity of it to is is higher than it to puppy.
+Exercise 4 (10 points): Given a hidden markov model with the following probabilities of
+weather predictions given the ice cream observables:
+What is the probability of the sequence Cold-Cold-Hot given that you ate 1, 2, 3 ice creams?
+Solution:
+P(1 2 3,cold cold hot) = P(cold|start) * P(cold|cold) * P(hot|cold) * P(1|cold) * P(2|cold) * P(3|hot) =
+= 0.2 * 0.5 * 0.5 * 0.5 * 0.4 * 0.4 = 0.004
+Exercise 5 (3 points): Given the following step of the Viterbi algorithm on the sentence
+“Jane will spot Will”
+, calculate the probability values on the node of “will” being a noun (N).
+Solution:
+Exercise 6 (6 points): Given the following end result of the decoding for the sentence “Will
+can spot Mary”
+, what is the best path for the part of speech tags of this sentence?
+Solution:
+<S>→N→M→N→N→<E> = 3/4*1/9*3/9*1/4*1/4*2/9*1/9*4/9*4/9 = 0.00000846754
+<S>→N→M→N→V→<E>= 3/4*1/9*3/9*1/4*3/4*1/4*1*4/9*4/9 = 0.00025720164
+The probability of the second sequence is much higher and hence the HMM is going to tag each
+word in the sentence according to this sequence
+Other exercises that may appear:
+Naive Bayes simple handwritten example for probability estimates (as in the lecture)
+Accuracy, Precision, Recall, F-Score calculations
+Adding or subtracting word embeddings
+Estimate a probability of a sentence in an n-gram language model
+Calculate the ROUGE score of a short summary
+Lecture questions (15 points):
+10 questions, 1-2 points per correct answer, expected short answers (up to 5 lines of text).
+Example questions:
+What is the difference between stemming and lemmatization?
+Write a lemma of a word “taught”
+What is the difference between supervised and unsupervised machine learning approaches?
+If you represent each word in your document collection as a vector using the bag of words
+approach, how long will each of such word vectors be?
+What are the assumptions the Naive Bayes algorithm makes about the documents that are
+being classified and about their words?
+Is naive bayes a generative or a discriminative classifier? (alternative question: name one
+example of generative and one of a discriminative classifier)
+Choose two classification algorithms and compare them, listing at least three advantages or
+disadvantages of one over another.
+What is the difference between generative and discriminative classifiers?
+In a two-dimensional feature space, you have the following four datapoints A,B,C,D in two
+classes:
+Positive: A [1;0], B[0;1]
+Negative: C [0;0], D[1;1]
+Are these linearly separable?
+Which classifiers can help you to separate classes which are not linearly separable?
+Recurrent neural networks can appear in many architecture variants: one to many, many to
+many, many to one. Choose one variant and explain for which example task you would use
+it.
+How is the technique for training recurrent neural networks called? What are its main
+challenges?
+Name at least one possibility to mitigate the vanishing gradients problem.
+What type of problems are convolutional networks useful for and why?
+What is cross-validation?
+What is the development set good for?
+What is a WordNet synset?
+How would you calculate similarity of two words based on a lexicon such as WordNet?
+Suggest at least one method
+What are meronymy?
+What are word embeddings?
+Which measure would you use to calculate word embedding similarity of two words?
+What is language modeling?
+What is markov assumption?
+Why are hidden markov models called “hidden”?
+What is perplexity? Is high perplexity good or bad?
+What can you do about word ngrams with zero probability in your training data? Suggest at
+least one approach.
+What is a B-I-O notation scheme and where is it used?
+What are some key differences between CRFs and HMMs? Which ones would you prefer to
+use for a Named Entity Recognition task and why?
+What is the difference between constituency and dependency grammar?
+Who was in pajamas in this sentence, you or the elephant?
+What is a context-free grammar?
+What is Chomsky normal form? How do the grammars in CNF have to look like?
+What is the CKY algorithm used for? / Will CKY return one solution or multiple solutions?
+Using CKY parsing algorithm, how can you find out which parse tree of a sentence is the
+most likely one?
+What is an extractive and abstractive summarization?
+What is ROUGE?

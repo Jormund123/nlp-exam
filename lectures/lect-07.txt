@@ -1,0 +1,534 @@
+Natural Language Processing
+Reasoning models,
+agents
+Feedback
+https://limesurvey.informatik.uni-bonn.de/index.php/166252?lang=en
+Https://fha8.de/Fpxka
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+3
+Content Overview
+▪ 30.10. Intro, types of NLP tasks, preprocessing
+▪ 6.11. Word vectors, embeddings
+▪ 13.11. Neural nets - RNNs, attention, ELMo
+▪ 20.11. Transformer overall, BERT
+▪ 27.11. BERT continued (specifics), BPE
+▪ 4.12. Bertology, GPT2, T5
+▪ 11.12. LLM Evaluation
+▪ 18.12. Decoding strategies
+▪ 8.1. from "Transformers" to "LLMs",
+instruction tuning, reasoning, alignment
+▪ 15.1. Multilingual/-modal LLMs, agents
+▪ 22.1. Ongoing research topics
+▪ 29.1. Last lecture - repetition for the exam
+Sebastian Raschka 6
+Building an LLM Foundation model
+Classifier
+Personal assistant
+Developing an LLM
+STAGE 1: BUILDING STAGE 2: PRE-TRAINING
+STAGE 4: MORE SPECIALIZATION
+STAGE 3: FINE-TUNING
+(“POST-TRAINING”)
+RAGs Topic chatbots
+Reasoning
+models Code assistants Agents
+Web search
+LLMs
+Multimodal
+LLMs
+Distilled &
+cheap models
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+4
+DeepSeek R1
+Sebastian Raschka 21
+Model sizes over the years
+GPT-2
+124M to 1.5B
+Llama-1
+7B to 65B
+Llama-2
+7B to 70B
+2019 2023 2023
+Sebastian Raschka 22
+Model sizes over the years
+GPT-2
+124M to 1.5B
+Llama-1
+7B to 65B
+Llama-2 Llama-3
+7B to 70B 1B to 405B
+2019 2023 2023 2024
+Sebastian Raschka 23
+Model sizes over the years
+Llama-3
+1B to 405B
+Jul 2024
+DeepSeek v3 (MoE)
+671B
+Dec 2024
+Qwen 2.5
+0.5B to 72B
+Sep 2024
+Sebastian Raschka 24
+Model sizes over the years
+Mar 2025
+Gemma-3
+4B
+Gemma-3
+12B
+Gemma-3
+27B
+REASONING MODELS
+6
+Sebastian Raschka 89
+Reasoning models
+What are reasoning models good & bad at?
+Sebastian Raschka 90
+Reasoning models
+Good at
++ Deductive or inductive reasoning (e.g., riddles, math
+proofs)
++ Chain-of-thought reasoning (breaking down multi-step
+problems)
++ Complex decision-making tasks
+Sebastian Raschka 91
+Reasoning models
+Bad at
+− Fast and cheap responses
+− Knowledge-based tasks
+− Simple tasks (“overthinking”)
+The Conventional Way of Training
+text, image, video, audio tokens
+predict the next token Why does next token
+prediction work?
+Learned model
+ground-truth model
+Error reduces with
+more data similar
+to the target x
+3
+But in Many Problems, Data is Limited/Biased…
+Math reasoning
+It is estimated we will run out of
+high-quality Internet text by 2028
+Embodied AI
+Real-world is stochastic, this is
+little data compared to LLMs!
+4
+And Training on Current Data is Not Enough
+Analyzing
+individual terms is
+not good enough
+The model “asserts” its
+way out, no realization of
+its mistake / backtracking
+5
+Problem Setup: LLM Math Reasoning Problems
+Steps = actions
+reward = 1 if
+answer is correct
+Initial state
+Intuition: Sparse-reward MDP with deterministic dynamics
+7
+Chain-of-Thought Prompting
+• Asking the model to reason about its answer can improve its performance for
+few-shot in-context learning
+• Chain-of-thought prompting provides such reasoning in the in-context examples
+7
+Figure from http://arxiv.org/abs/2201.11903
+Recall…
+Chain-of-Thought Prompting
+• Asking the model to reason about its answer can improve its performance for
+few-shot in-context learning
+• Chain-of-thought prompting provides such reasoning in the in-context examples
+8
+Figure from https://arxiv.org/pdf/2205.11916.pdf
+• But the model does
+better even if you
+just prompt it to
+reason step-by-step
+Recall…
+Example Reasoning Problem
+9
+Question Answer: :
+Self-Taught Reasoner (STaR)
+• Data:
+– rationale examples (human annotated, small
+quantity)
+– problems without rationales (large quantity)
+• Repeat:
+– bootstrap rationale training data:
+• use ICL with a few rationale examples
+• generate rationales for problems without
+• if generated answer is wrong, then try to
+regenerate a rationale that leads to a
+correct answer
+– fine-tune on all rationales that led to correct
+answers
+18
+Figure from http://arxiv.org/abs/2203.14465 
+AIME Dataset
+19
+Figure a nd text from https://huggingface.co/datasets/Maxwell-Jia/AIME_2024/viewer/default/train?views%5B%5D=train&row=0
+OpenAI o1
+• The o1 model was trained with
+Reinforcement Learning to generate chainof-thought style rationales for its answers
+• These rationales (referred to as Thinking
+tokens) were hidden from the user, and a
+summary of the Thinking tokens was
+presented instead
+• At train time: the compute could be
+increased by performing more
+reinforcement learning
+• At test time: the compute could be
+increased by spending more time thinking
+20
+Figure from https://openai.com/index/learning-to-reason-with-llms/
+• Result 1: more train time compute
+leads to higher accuracy on
+reasoning problems
+OpenAI o1
+• The o1 model was trained with
+Reinforcement Learning to generate chainof-thought style rationales for its answers
+• These rationales (referred to as Thinking
+tokens) were hidden from the user, and a
+summary of the Thinking tokens was
+presented instead
+• At train time: the compute could be
+increased by performing more
+reinforcement learning
+• At test time: the compute could be
+increased by spending more time thinking
+21
+Figure from https://openai.com/index/learning-to-reason-with-llms/
+• Result 2: more test time compute
+leads to higher accuracy on
+reasoning problems
+OpenAI o1
+• The o1 model was trained with
+Reinforcement Learning to generate chainof-thought style rationales for its answers
+• These rationales (referred to as Thinking
+tokens) were hidden from the user, and a
+summary of the Thinking tokens was
+presented instead
+• At train time: the compute could be
+increased by performing more
+reinforcement learning
+• At test time: the compute could be
+increased by spending more time thinking
+22
+Figure from https://openai.com/index/learning-to-reason-with-llms/
+Q: Why is this description so vague
+and non-technical?
+A: Because OpenAI only released a
+blog post, and this is about the
+sum total of what it said
+OpenAI o1
+23
+Figure from https://openai.com/index/learning-to-reason-with-llms/
+Across a variety of
+math, reasoning,
+commonsense,
+coding, etc.
+problems o1
+improves over
+gpt4o
+• The closed
+source model
+(o1) was clearly
+superior than any
+open source
+models
+• So we waited for
+the open source
+models to catch
+up…
+24
+DeepSeek-R1-Zero and DeepSeek-R1
+• Enter DeepSeek-R1…
+• This open source and
+open weight model
+is 671B parameters
+• It is a carefully tuned
+version of the base
+model DeepSeek-V3
+• And it achieves
+comparable
+performance to o1
+25
+Figure from http://arxiv.org/abs/2501.12948
+PPO vs. GRPO
+• DeepSeek-Math came before DeepSeek-R1 and introduced the idea of GRPO
+• GRPO is an RL algorithm akin to PPO, but it greatly reduces the memory
+requirements by removing the need for a Value Model
+26
+Figure from http://arxiv.org/abs/2402.03300
+PPO vs. GRPO
+27
+Figure from http://arxiv.org/abs/2402.03300
+PPO vs. GRPO
+28
+Figure from http://arxiv.org/abs/2402.03300
+DeepSeek-R1-Zero
+Training method:
+• Trained entirely via Reinforcement Learning (RL)
+without any supervised fine-tuning (SFT).
+• Started with a pretrained base model (DeepSeekV3-Base), then used RL with human preferences to
+drive learning.
+• Relied on a pure RL pipeline, making it one of the
+first large-scale demonstrations of RL-only training
+in LLMs.
+• Aimed to explore whether reasoning abilities can
+emerge solely through RL, without labeled
+datasets.
+29
+Figure from http://arxiv.org/abs/2501.12948
+DeepSeek-R1-Zero
+Reward model:
+• Did not use a neural reward model
+• Instead just defined a rule-based reward model consisting of two parts:
+– Accuracy rewards: did the model answer the question correctly?
+– Format rewards: did the model adhere to the prompt template?
+30
+Figure from http://arxiv.org/abs/2501.12948
+DeepSeek-R1-Zero
+Results:
+• On AIME, the longer the
+model is trained with RL,
+the better the
+performance becomes
+• Eventually it surpasses o1
+performance
+31
+Figure from http://arxiv.org/abs/2501.12948
+DeepSeek-R1-Zero
+Results:
+• Gradually the model
+learns to use longer and
+longer sequences of
+Thinking tokens
+• This is accomplished
+purely through the RL
+objective
+• There is no direct action
+taken to increase
+reasoning length
+32
+Figure from http://arxiv.org/abs/2501.12948
+DeepSeek-R1-Zero
+Problems:
+• Poor readability (e.g.
+humans don’t really
+understand what it’s
+saying)
+• Language mixing (e.g.
+English and Chinese
+muddled into a pigeon
+language)
+33
+Figure from http://arxiv.org/abs/2501.12948
+DeepSeek-R1
+Training method:
+• Built on R1-Zero with a hybrid training strategy:
+• This two-stage pipeline addressed the shortcomings (e.g. repetition,
+language mixing) observed in R1-Zero.
+• Emphasized improved readability, coherence, and task accuracy due to
+the incorporation of SFT before RL.
+34
+Figure from https://huggingface.co/blog/NormalUhr/deepseek-r1-explained
+Longer Length: RL Training Amplifies Length
+Kimi team. Kimi 1.5 Technical Report. arXiv 2025.
+Why?
+A New Paradigm: Test-Time Scaling
+37
+Language model
+input problem (x)
+Snell et al. Scaling LLM Test-Time Compute Optimally can be more Effective than Scaling Model Parameters. ICLR 2025 (Oral).
+A New Paradigm: Test-Time Scaling
+38
+Bigger language model
+input problem (x)
+Snell et al. Scaling LLM Test-Time Compute Optimally can be more Effective than Scaling Model Parameters. ICLR 2025 (Oral).
+A New Paradigm: Test-Time Scaling
+39
+input problem (x)
+Language model
+longer responses, “more thinking”, self-correction, etc.
+Bigger language model
+input problem (x)
+Snell et al. Scaling LLM Test-Time Compute Optimally can be more Effective than Scaling Model Parameters. ICLR 2025 (Oral).
+Sebastian Raschka 96
+Reasoning models
+4 main ways to build or improve reasoning capabilities
+1) Increasing inference compute
+2) Pure RL (e.g., DeepSeek R1 Zero)
+3) RL + SFT (e.g., DeepSeek R1)
+4) pure SFT (e.g., distilled DeepSeek R1)
+test-time compute
+train-time compute
+Sebastian Raschka 97
+1) Increasing inference compute
+A rough analogy: suppose that humans, on hard tasks,
+can generate better responses if they are given more
+time to think
+Sebastian Raschka 98
+1) Increasing inference compute
+A rough analogy: suppose that humans, on hard tasks,
+can generate better responses if they are given more
+time to think LLM generated multiple
+responses, and a verifier model
+selects the best one
+Uses an additional process-based
+reward model at each (token)
+generation step
+Uses a process-based reward
+model similar to beam search but
+includes a rollback step
+Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters (Aug 2024), https://arxiv.org/abs/2408.03314
+Sebastian Raschka 99
+Reasoning models
+4 main ways to build or improve reasoning capabilities
+1) Increasing inference compute
+2) Pure RL (e.g., DeepSeek R1 Zero)
+3) RL + SFT (e.g., DeepSeek R1)
+4) pure SFT (e.g., distilled DeepSeek R1)
+test-time compute
+train-time compute
+DeepSeek case study
+Sebastian Raschka 100
+DeepSeek-V3 (671B)
+DeepSeek-R1-Zero
+RL with
+accuracy &
+format rewards
+SFT
+(“cold start”)
+data
+SFT
+(CoT)
+data
+SFT
+(knowledge)
+data
+DeepSeek-R1
+Llama 3 & Qwen 2.5
+DeepSeek-R1-Distill-Qwen (1.5B - 32B)
+DeepSeek-R1-Distill-Llama (8B & 70B)
+1
+2
+3
+Train with “cold start” data
+RL with rule-based
+verification (math, code)
+and human preference
+RL with accuracy, format,
+and consistency rewards
+Sebastian Raschka 101
+2) Pure Reinforcement Learning (RL)
+• Start with large base model (671 B parameter DeepSeek v3 Base)
+• Use accuracy rewards (rule-based math verifier; LeetCode compiler) and
+format rewards (check if thought process is inside <think> tags)
+= DeepSeek-R1 Zero
+Sebastian Raschka 102
+2) Pure Reinforcement Learning (RL)
+• Start with large base model (671 B parameter DeepSeek v3 Base)
+• Use accuracy rewards (rule-based math verifier; LeetCode compiler) and
+format rewards (check if thought process is inside <think> tags)
+DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning, https://arxiv.org/abs/2501.12948
+Sebastian Raschka 103
+• Start with large base model (671 B parameter DeepSeek v3 Base)
+• Multi-stage training: SFT with chain-of-thought data before RL
+• 600k reasoning samples + 200k knowledge samples for SFT
+= DeepSeek-R1-Zero
+3) RL + SFT for refinement
+Sebastian Raschka 104
+DeepSeek-V3 (671B)
+DeepSeek-R1-Zero
+RL with
+accuracy &
+format rewards
+SFT
+(“cold start”)
+data
+SFT
+(CoT)
+data
+SFT
+(knowledge)
+data
+DeepSeek-R1
+Llama 3 & Qwen 2.5
+DeepSeek-R1-Distill-Qwen (1.5B - 32B)
+DeepSeek-R1-Distill-Llama (8B & 70B)
+1
+2
+3
+Train with “cold start” data
+RL with rule-based
+verification (math, code)
+and human preference
+RL with accuracy, format,
+and consistency rewards
+Sebastian Raschka 105
+3) RL + SFT for refinement
+RL only
+DeepSeek-R1 79.8 97.3 71.5 65.9
+SFT + RL
+2029
+Math benchmarks Code benchmarks
+Bio, physics &
+chemistry
+Higher is better
+Sebastian Raschka 106
+• Curate SFT data with DeepSeek-R1
+• Fine-tune smaller Qwen 2.5 and Llama 3 models
+= DeepSeek-R1-Distill
+4) Pure SFT
+Sebastian Raschka 107
+DeepSeek-V3 (671B)
+DeepSeek-R1-Zero
+RL with accuracy
+& format rewards
+SFT
+(“cold start”)
+data
+SFT
+(CoT)
+data
+SFT
+(knowledge)
+data
+DeepSeek-R1
+Llama 3 & Qwen 2.5
+DeepSeek-R1-Distill-Qwen (1.5B - 32B)
+DeepSeek-R1-Distill-Llama (8B & 70B)
+1
+2
+3
+Train with “cold start” data
+RL with rule-based
+verification (math, code)
+and human preference
+RL with accuracy, format,
+and consistency rewards
+Sebastian Raschka 108
+4) Pure SFT
+DeepSeek-R1 79.8 97.3 71.5
+DeepSeek-R1-Zero 71.0 95.9 73.3 50.0
+65.9
+1444
+2029
+4) Pure SFT
+Sebastian Raschka 109
+Distillation works better than RL on small models
+DeepSeek-R1 79.8 97.3 71.5
+DeepSeek-R1-Zero 71.0 95.9 73.3 50.0
+65.9
+pure RL
+pure RL
+Distillation works better than RL on small models
+Results: Thinking Models Top the Leaderboards!
+OpenAI. o3 and o4-mini blog post. 2025

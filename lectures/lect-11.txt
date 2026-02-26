@@ -1,0 +1,803 @@
+ Page 16
+LLMs vs. Agents
+Proactive
+Set goals
+Plan
+Execute
+Reactive
+Only respond to inputs
+ Page 17
+LLMs vs. Agents
+Proactive
+Set goals
+Plan
+Execute
+Reactive
+Only respond to inputs
+Static knowledge
+Answer based on data patterns
+Dynamic knowledge
+Search
+Code execution
+Memory
+ Page 24
+● HuggingFace Agents Course: https://huggingface.co/learn/agents-course/en/unit0/introduction
+● Self-refine: Iterative refinement with self-feedback (Madaan et al., 2023)
+● Reflexion: Language agents with verbal reinforcement learning (Shinn et al., 2023)
+● Gorilla: Large language model connected with massive APIs (Patil et al., 2023)
+● MM-REACT: Prompting ChatGPT for multimodal reasoning and action (Yang et al., 2023)
+● Chain-of-Thought prompting elicits reasoning in large language models (Wei et al., 2022)
+● HuggingGPT: Solving AI tasks with ChatGPT and its friends in Hugging Face (Shen et al.,
+2023)
+Recommended Reading
+ Page 6
+What is an agent?
+> An agent has two main parts
+Brain: AI Model Body: Tools
+ Page 7
+What is an agent?
+An Agent is a system that uses an AI Model (typically an LLM) as its core
+reasoning engine to:
+● Understand natural language
+● Reason and plan
+● Interact with its environment
+ Page 8
+Agents examples
+● Personal Virtual Assistants
+● Customer Service Chatbots
+● Non-Playable Characters in Video Games
+ Page 30
+What are Tools?
+A Tool is a function given to the LLM with a clear objective.
+ Page 32
+Are tools necessary?
+ Page 33
+Tools example
+A Tool is a function given to the LLM with a clear objective.
+ Page 35
+How to provide tools to LLMs
+Description should contain:
+> What the tool does
+> Its exact inputs/outputs
+ Page 37
+Agent workflow
+> Thought-Action-Observation
+Cycle
+ Page 38
+Agent workflow: system message
+ Page 39
+Agent workflow: example
+ Page 40
+Agent workflow: example
+ Page 41
+Agent workflow: example
+ Page 42
+Agent workflow: example
+ Page 43
+Agent workflow: example
+ Page 44
+Agent workflow: example
+Some Terminology
+39
+Environment " ⋅ $
+Some Terminology
+40
+Action
+Observation
+Environment " ⋅ $
+Some Terminology
+41
+Action
+Observation
+Language Instruction
+“Instruction-following agent”
+“Language conditioned policy”
+“digital agent”
+Environment " ⋅ $
+Some Terminology
+42
+Type … on …, Click on …, Choose … from dropdown, …
+Raw pixels as observation?
+“Book a flight from San Francisco to New York”
+Environment " ⋅ $
+Observation
+HTML DOM as observation?
+Applications: Natural Language Interfaces
+43
+Virtual Assistants
+Set an alarm at 7 AM
+Remind me for the meeting at 5pm
+Play Jay Chou’s latest album
+?
+?
+?
+Natural Language Programming
+Sort my_list in descending order
+Copy my_file to home folder
+Dump my_dict as a csv file output.csv
+?
+?
+?
+Applications: UI automation
+44
+Applications: Multi-step “Tool use”
+45
+A Simple Language Model Agent with ReACT
+52
+You are an agent capable of the following actions:
+1. Type X on Y
+2. Move mouse to
+3. Click on X
+4. Type Char x on Y
+So far, you have taken the following actions and observed the following
+environment states:
+Previous Actions and Observations:
+o1:
+a1:
+o2:
+a2:
+…
+After executing these actions, you observe the following HTML state: <HTML state>
+Now, think about your next action:
+Thought: [model-pred]
+Now, take an action:
+Action: [model-pred]
+Your objective is to follow user instructions, by mapping them into a sequence of
+actions.
+Instruction: {g}
+1. Action space in text
+2. Instruction in text
+3. Previous observations and actions
+4. Provide current observation [as text]
+Model generates next action (sequence prediction
+task), use that action to update environment and
+repeat!
+Mostly, just CoT prompting in a loop
+Source: Yao et al. 2023
+ Page 45
+ReAct Prompting
+https://arxiv.org/pdf/2210.03629
+Some popular benchmarks for LM agents:
+MiniWoB++
+53
+Sandboxed environment evaluating basic
+browser interactions across a range of
+applications from social media to email clients
+Evaluates functional correctness
+Not real world (limited functionality)
+Relatively short-horizon
+Zero-shot performance far from perfect!
+Source: Shi et al. 2017
+Some popular benchmarks for LM agents:
+WebArena
+54
+Environment with sandboxed approximations
+of real websites spanning e-commerce, social
+media!
+Additional utility tools: Maps, calculators,
+scratchpads, Wikipedia…
+Multi-tab browsing
+Long-horizon tasks
+Evaluates functional correctness
+Source: Zhou et al. 2024
+Some popular benchmarks for LM agents:
+WebLINX
+55
+Web-interactions on real websites
+Conversational: includes a new “say”
+action to communicate with human to
+gather information
+Multi-tab browsing
+Turn-level metrics for evaluation
+Not an environment, but a collection of
+interactions
+Source: Lù et al. 2024
+Training data for Language Model Agents
+56
+1000s of environments, many kinds of interactions possible…
+• Standard practice: In-context learning with few-shot demonstrations of
+humans performing following similar instructions.
+• This is still not scalable / reliable
+Can agents autonomously explore their environments
+to construct high quality synthetic demonstrations? 
+Multimodality
+LLaVA
+69 Source: Liu et al. 2023
+Prompt GPT-4 to generate instructions and responses given textual descriptions of images
+Finetune a CLIP encoder jointly with a Vicuna-13B decoder on this data
+Multimodality
+Pix2Struct
+70
+Transformer Encoder Transformer Decoder
+Source: Lee et al. 2023
+Finetune a ViT encoder and a transformer decoder on a new HTML screenshot parsing task
+LM Agents is an emerging application!
+71
+The “prompting gap”: without extensive prompting / bespoke few-shot
+examples, competitive LMs are far from perfect on even the simplest
+environments
+LM Agents is an emerging application!
+72
+Long-horizon planning is hard: Even on simple benchmarks, performance drops drastically
+on tasks that require longer horizon planning.
+LM Agents is an emerging application!
+73
+Latest Work: BrowserGym 25%
+More prompt engineering
+More observation/action interface engineering
+Why do we train Multilingual LLMs?
+2
+Multilingual LLMs
+NPFL140 - LLM Multilinguality
+ Accessibility to technology for speakers across the Globe
+Code-switching, naturally cross-lingual tasks
+Efficiency: more sustainable than training a model for each language
+ Cross-lingual transfer learning
+ Localization is more than translation
+3
+Multilingual LLMs: Cross-Lingual Transfer
+Model share knowledge of multiple
+languages
+Fine-tuning or instructing the
+model for a task in one language
+enables solving it for another one
+Not yet fully understood, but we
+have some clues!
+source: https://arxiv.org/pdf/2205.04086
+NPFL140 - LLM Multilinguality
+We might want to process languages that we don’t understand
+NPFL140 - LLM Multilinguality 4
+Cross-lingual tasks
+How to pick the right model for my* language?
+6
+Multilingual LLMs: Cross-Lingual Transfer
+NPFL140 - LLM Multilinguality
+ Check if model authors claims to support it
+ Check the training or fine-tuning data
+Check data for similar languages
+ Check tokenization
+ Accessibility to technology for speakers across the globe
+* For English speakers: my friend’s language 
+NPFL140 - LLM Multilinguality 8
+Multilingual LLMs: Data
+Languages hugely differ
+In data availability.
+Unlabeled data for
+pre-training
+Labeled data for
+tuning and evaluation
+source: https://arxiv.org/pdf/2004.09095
+NPFL140 - LLM Multilinguality 9
+Multilingual LLMs: Data
+Languages hugely differ
+In data availability.
+Unlabeled data for
+pre-training
+Labeled data for
+tuning and evaluation
+source: https://arxiv.org/pdf/2004.09095
+NPFL140 - LLM Multilinguality 11
+How Resourceful is Your Language?
+Group Speakers Examples of languages
+5 2.5 B English, Spanish, German, French, Arabic, Mandarin
+4 1.6 B Russian, Hungarian, Vietnamese, Czech, Polish, Persian,
+Hindi, …
+3 1.1 B Indonesian, Ukrainian, Hebrew, Cebuano, Slovak, …
+2 300 M Irish, Maltese, Lao, Zulu, Amharic, …
+1 1 B Cherokee, Fijian, Greenlandic, Navajo, Macedonian, …
+0 1 B Dhalo, Warlpiri, Popoloca, Wallisian, Bora, …
+Approx. 30% of world population
+Stats from 2020
+NPFL140 - LLM Multilinguality 12
+Multilingual LLMs: Data
+How to balance data?
+Continue collecting!
+Popular approach is up-sampling
+of low-resource languages.
+NPFL140 - LLM Multilinguality 13
+The more balanced the better?
+Predictions from LLaMA 3.1
+https://arxiv.org/pdf/2502.15603
+● The BLOOM project focused
+wanted multilingual GPT-3
+● Stress on balanced data
+● English-centric models are
+often better in multilingual
+tasks
+← Some evidence that model might
+use English internally
+Facts that are in local Wikipedia
+pages only are not easily answerable
+in other languages.
+https://arxiv.org/abs/2502.21228
+NPFL140 - LLM Multilinguality 14
+Knowledge might be language-specific
+16
+Multilingual LLMs: Variability of Languages
+Order of Subject, Object, Verb throughout languages
+source: https://wals.info
+NPFL140 - LLM Multilinguality
+17
+Multilingual LLMs: Variability of Languages source: https://arxiv.org/pdf/1911.03310
+NPFL140 - LLM Multilinguality
+Transfer tends to be better between
+pairs of typologically related
+languages
+Another issue to consider:
+writing system
+18
+Multilingual LLMs: Variability of Languages source: https://arxiv.org/pdf/1911.03310
+NPFL140 - LLM Multilinguality
+Transfer tends to be better between
+pairs of typologically related
+languages
+Another issue to consider:
+writing system
+19
+Multilingual LLMs: Tokenization
+NPFL140 - LLM Multilinguality
+source: wikipedia.org
+20
+Multilingual LLMs: Tokenization
+NPFL140 - LLM Multilinguality
+source: wikipedia.org
+Beware of out-of-vocabulary tokens or [UNK]s 😨😨😨
+24
+Multilingual LLMs: Tokenization
+NPFL140 - LLM Multilinguality
+● Oversegmentation increases
+computation cost for low-resource
+languages
+● Splitting into smaller chunks
+deteriorates performance
+● Less fine-tuning examples fit the
+context window
+source: https://arxiv.org/pdf/2305.13707
+Based GPT 3.5 in 05/2023
+Why don’t we just use words? 🤔
+NPFL140 - LLM Multilinguality 25
+Discussion time
+NPFL140 - LLM Multilinguality 26
+There is too many of them and they are sparse
+0 5k 10k 15k 20k 25k 30k 35k
+1M
+100k
+10k
+1k
+100
+10
+1
+595k 600k
+↑ Frequency
+Rank →
+Even if we had them all,
+embeddings of rare words would be undertrained.
+Words
+Byte-pair encoding
+*Using WMT14 English-German data
+Three stages:
+1. Pretokenization
+2. Vocabulary learning
+3. Inference
+NPFL140 - LLM Multilinguality 27
+How tokenizers work
+Two most frequently used approaches:
+● Byte-pair encoding (OpenAI’s models, LLaMA)
+● Unigram model (Gemini+Gemma)
+Typically split on whitespaces
+Vocabulary = indexed set of units
+Should allow building arbitrary strings
+Decide what to include
+How segment a pre-tokenized token
+when we have the vocabulary
+NPFL140 - LLM Multilinguality 34
+Tokens are not aligned across languages
+Models are not aware of orthography
+NPFL140 - LLM Multilinguality 35
+Tokenization vs. orthography
+NPFL140 - LLM Multilinguality 36
+Tokenization vs. numbers source:
+https://huggingface.co/spaces/huggingface/number-tokenization-blog
+How are numbers
+tokenized?
+Models
+Pure BPE GPT-2
+Single digits LLaMA, LLaMA2,
+DeepSeek
+1-99 has unique tokens LLaMA3
+Three digits groups R2L Claude
+Slide 2
+Robert Haase
+@haesleinhuepf
+Secrets of LLMs
+Lecture
+Jan 20th 2025
+Multi-modal LLMs
+Combining image, text and […] data
+Slide 3
+Robert Haase
+@haesleinhuepf
+Secrets of LLMs
+Lecture
+Jan 20th 2025
+Multi-modal LLMs
+Combining image, text and […] data, to gain new [biological] insights.
+• Chat / translation / text-generation: ->
+• Voice-chat / -translation: ->
+• Text-to-speech (TTS): ->
+• Speech to text (STT): ->
+• Vision / image classification / image description / image-to-text: ->
+• Image generation, text-to-image: ->
+• Image variation, inpainting, image segmentation: ->
+• Genotype-phenotype translation: ->
+• Sequence-prediction / protein design: ->
+Focus of today’s
+lecture
+Slide 4
+Robert Haase
+@haesleinhuepf
+Secrets of LLMs
+Lecture
+Jan 20th 2025
+Use case: Paper to Podcast
+Text to audio conversion: Google NotebookLM ->
+https://notebooklm.google.com/notebo
+ok/70774cfa-a940-4b7a-aa7dbe27873c88e6/audio
+Try this with a
+document
+you wrote!
+Slide 5
+Robert Haase
+@haesleinhuepf
+Secrets of LLMs
+Lecture
+Jan 20th 2025
+Multi-modal LLMs
+Combining image, text and […] data, to gain new [biological] insights.
+How many cells
+are there?
+There are 4 cells.
+I just marked their
+nuclei.
+Slide 7
+Robert Haase
+@haesleinhuepf
+Secrets of LLMs
+Lecture
+Jan 20th 2025
+Vision Language Models
+• Classifying images
+• Describing images
+“A picture of
+a cat and a
+microscope”
+Slide 9
+Robert Haase
+@haesleinhuepf
+Secrets of LLMs
+Lecture
+Jan 20th 2025
+Use case: Descriptive biology
+Cropped from Paci & Nanni (2024), licensed CC-BY 4.0
+https://www.biorxiv.org/content/10.1101/2024.05.27.59
+4652v1
+“… while visual language models are in
+their infancy, they already show potential
+for multiple applications in automated
+phenotyping studies. We encourage the
+community to carefully test them… “
+Slide 10
+Robert Haase
+@haesleinhuepf
+Secrets of LLMs
+Lecture
+Jan 20th 2025
+Vision Language Models (VLMs)
+Goal: Describe images
+Source: Gosh et al 2024, licensed CC-BY 4.0
+https://arxiv.org/abs/2404.07214v1
+Slide 11
+Robert Haase
+@haesleinhuepf
+Secrets of LLMs
+Lecture
+Jan 20th 2025
+Variational Auto-Encoder
+Encoder Decoder
+“Bottleneck”,
+“Embedding”
+Output
+Input
+µ
+σ
+Sampler
+Cat picture source: Ramesh et al. 2021, licensed
+CC-BY 4.0 https://arxiv.org/pdf/2102.12092.pdf
+Slide 12
+Robert Haase
+@haesleinhuepf
+Secrets of LLMs
+Lecture
+Jan 20th 2025
+Image classification -> image describing
+Encoder
+“Bottleneck”,
+“Embedding”
+Input
+Cat picture source: Ramesh et al. 2021, licensed
+CC-BY 4.0 https://arxiv.org/pdf/2102.12092.pdf
+Large
+Language
+Model
+„Image of a cat“
+„Image of a dog“
+Decoder
+Slide 13
+Robert Haase
+@haesleinhuepf
+Secrets of LLMs
+Lecture
+Jan 20th 2025
+Image classification -> image describing
+Encoder
+“Bottleneck”,
+“Embedding”
+Input
+Cat picture source: Ramesh et al. 2021, licensed
+CC-BY 4.0 https://arxiv.org/pdf/2102.12092.pdf
+Large
+Language
+Model
+„Image of a cat“
+„Image of a
+microscope“
+„Image of a dog“
+Decoder
+VLMs can only know
+terms which were in the
+training data.
+Slide 14
+Robert Haase
+@haesleinhuepf
+Secrets of LLMs
+Lecture
+Jan 20th 2025
+Contrastive Language-Image Pre-Training
+„CLIP“ Transformers
+Source: Radford et al 2021, License MT
+https://arxiv.org/abs/2103.00020
+https://github.com/OpenAI/CLIP
+Slide 15
+Robert Haase
+@haesleinhuepf
+Secrets of LLMs
+Lecture
+Jan 20th 2025
+CLIP transformers in Python
+Using huggingface
+Downloads
+500 MB
+Code example adapted from:
+https://huggingface.co/docs/transformers/en/model_doc/clip
+…
+Slide 19
+Robert Haase
+@haesleinhuepf
+Secrets of LLMs
+Lecture
+Jan 20th 2025
+Vision-Transformer (ViT)
+Source: Cropped from Dosovitskiy et al 2021.
+https://github.com/google-research/vision_transformer, license
+Apache 2
+See also: https://arxiv.org/abs/2010.11929
+
+Slide 27
+Robert Haase
+@haesleinhuepf
+Secrets of LLMs
+Lecture
+Jan 20th 2025
+Benchmarking vision models
+Prompt: „Analyse the following image by counting the
+bright blobs. Respond with the number only. “ (n=25)
+https://haesleinhuepf.github.io/BioImageAnalysis
+Notebooks/20c_vision_models/vision_models.html
+Nov
+2023
+Apr
+2024 May
+2024
+Slide 28
+Robert Haase
+@haesleinhuepf
+Secrets of LLMs
+Lecture
+Jan 20th 2025
+Segment Anything Model
+New approach to DL-based image segmentation involving prompts
+How many cells
+are there?
+Slide 29
+Robert Haase
+@haesleinhuepf
+Secrets of LLMs
+Lecture
+Jan 20th 2025
+Segment Anything Model
+New approach to DL-based image segmentation involving prompts
+Source:
+https://github.com/facebookresearch/seg
+ment-anything License: Apache 2
+Slide 30
+Robert Haase
+@haesleinhuepf
+Secrets of LLMs
+Lecture
+Jan 20th 2025
+Segment Anything Model
+New approach to DL-based image segmentation involving prompts
+Source:
+https://github.com/facebookresearch/seg
+ment-anything License: Apache 2
+Slide 52
+Robert Haase
+@haesleinhuepf
+Secrets of LLMs
+Lecture
+Jan 20th 2025
+Image Generation LLMs
+a histology image of
+lung cancer cells and
+some healthy tissue
+Challenges: fake-images
+https://scads.github.io/generative-ainotebooks/40_image_generation_openai/10_
+generating_images_dall_e.html
+Interesting
+challenges for our
+community ahead
+Slide 53
+Robert Haase
+@haesleinhuepf
+Secrets of LLMs
+Lecture
+Jan 20th 2025
+Image generation in Python: Dall-E
+Is Dall-E 2 more capable of creating realistic microscopy images than Dall-E 3?
+Dall-E 3 Dall-E 2
+Slide 54
+Robert Haase
+@haesleinhuepf
+Secrets of LLMs
+Lecture
+Jan 20th 2025
+Image Generation LLMs
+Challenges: physical / physiological hallucinations
+Prompt: “Draw a closeup picture of people's
+hands”
+Source: https://replicate.com/black-forest-labs/flux-schnell-lora
+Slide 55
+Robert Haase
+@haesleinhuepf
+Secrets of LLMs
+Lecture
+Jan 20th 2025
+Image Generation LLMs
+Challenges: Text in images
+Source: https://replicate.com/black-forest-labs/flux-schnell-lora
+Prompt: ‘please draw a picture of a professor
+writing "large language models" on a blackboard’
+Slide 56
+Robert Haase
+@haesleinhuepf
+Secrets of LLMs
+Lecture
+Jan 20th 2025
+Image Generation LLMs
+Challenges: Bias
+Source: https://replicate.com/stability-ai/stable-diffusion
+Prompt: “a nice photo of a human”
+Prompt: ‘please draw a picture of a professor
+writing "large language models" on a blackboard’
+Source: https://chatgpt.com/
+Slide 57
+Robert Haase
+@haesleinhuepf
+Secrets of LLMs
+Lecture
+Jan 20th 2025
+Image Generation LLMs
+Blur the image
+Image-to-image prompting, image variations
+https://arxiv.org/abs/2211.09800
+https://scads.github.io/generative-ainotebooks/41_image_generation_huggingface/60_image_var
+iations_pix2pix.html
+Slide 58
+Robert Haase
+@haesleinhuepf
+Secrets of LLMs
+Lecture
+Jan 20th 2025
+Image variation
+Generate images, e.g. for augmenting data Potentially useful to
+make algorithms
+more robust
+https://haesleinhuepf.github.io/BioImageAnalysisNotebooks/07_
+prompt_engineering/60_image_variations_huggingface.html
+Slide 64
+Robert Haase
+@haesleinhuepf
+Secrets of LLMs
+Lecture
+Jan 20th 2025
+New technologies bring new risks…
+If you can generate images,
+you can also generate parts of images….
+https://github.com/haesleinhuepf/darthd/blob/main/demo/demo_replacing.ipynb
+Interesting
+challenges for our
+community ahead
+Slide 65
+Robert Haase
+@haesleinhuepf
+Secrets of LLMs
+Lecture
+Jan 20th 2025
+Image manipulation detection
+The noise pattern differs between raw and processed images…
+Original raw
+image
+„Untouched region“
+Manipulated region
+Slide 66
+Robert Haase
+@haesleinhuepf
+Secrets of LLMs
+Lecture
+Jan 20th 2025
+Image manipulation detection
+e.g. by studying noise-patterns
+„Untouched region“
+Manipulated region
+Local standard
+deviation filter
+Slide 67
+Robert Haase
+@haesleinhuepf
+Secrets of LLMs
+Lecture
+Jan 20th 2025
+Image manipulation detection
+e.g. by studying noise-patterns
+„Untouched region“
+Manipulated region
+Sobel filter
+Slide 68
+Robert Haase
+@haesleinhuepf
+Secrets of LLMs
+Lecture
+Jan 20th 2025
+Benchmarking image generation
+When asking humans to evaluate results, make sure
+they are the right target audience
+68
+Credit: "Mandarin orange, axial view, MRI." is licensed (CC-BY 4.0) by Alexandr Khrapichev, University of Oxford
+https://haesleinhuepf.github.io/BioImageAnalysisNotebooks/07_prompt_engineering/02_generating_mri_images.html
+https://twitter.com/haesleinhuepf/status/1659138282641342466
+Slide 74
+Robert Haase
+@haesleinhuepf
+Secrets of LLMs
+Lecture
+Jan 20th 2025
+Summary
+• Multi-modal models combine image, text and […] data
+• Combination of pre-existing model architectures
+• APIs not standardized (yet)
+Trade-off:
+- LLM capacity / size limited
+- Multi-modal LLMs presumably perform worse compared to specialized
+models.
+- Example: Ask a vision-language model to write code
+- Potential for mixture-of-experts and multi-agent systems

@@ -1,0 +1,559 @@
+Words and meaning
+Natural Language Processing Words and Meaning
+Words and meaning
+What is the meaning of a word?
+The linguistic study of word meaning is called lexical semantics.
+A model of word meaning should allow us to relate dierent words
+and draw inferences to address meaning-related tasks.
+We have already mentioned in lecture 2 the distinction between internal and
+external semantic structure of words.
+Natural Language Processing Words and Meaning
+Words and meaning
+A word-form can have multiple meanings; each meaning is called a
+word sense, or sometimes a synset.
+Clipping of synonym and set.
+Example : The word-form mouse can refer to the rodent or the
+cursor control device.
+Word sense disambiguation (WSD) is the task of determining
+which sense of a word is being used in a particular context.
+Natural Language Processing Words and Meaning
+Words and meaning
+Lexical semantic relationship between words are important
+components of word meaning.
+Two words are synonyms if they have a common word sense.
+Example : car and automobile
+Two words are similar if they have similar meanings.
+Example : car and bicycle.
+SimLex-999 is a dataset of word similarities for English.
+Two words are related if they refer to related concepts.
+Example : car and gasoline.
+Natural Language Processing Words and Meaning
+Words and meaning
+Two words are antonyms if they define a binary opposition.
+Example : ‘hot’ and ‘cold’.
+One word is an hyponym of another if the first has a more specific
+sense. Notions of hypernym or hyperonym are defined
+symmetrically.
+Example : ‘car’ and ‘vehicle’ (subordinate).
+Also called subordinate and superordinate relations.
+Words can have aective meanings, implying positive or negative
+connotations/evaluation
+Example : ‘happy’ and ‘sad’; ‘great’ and ‘terrible’.
+Connection with word taxonomies and word ontologies.
+Natural Language Processing Words and Meaning
+Distributional semantics
+Natural Language Processing Words and Meaning
+Distributional semantics
+It is very dicult to define the notion of word sense in a way that
+can be understood by computers.
+And also in a way that can be understood by humans!
+We take a radically dierent approach, already foreseen in the
+following works:
+The meaning of a word is its use in the language
+Ludwig Wittgenstein
+Philosophical Investigations, 1953
+You shall know a word by the company it keeps
+John Rupert Firth
+Selected papers, 1957
+Natural Language Processing Words and Meaning
+Example Eisenstein §14.1
+Suppose you don’t know the meaning of the word ‘tezguino’, but ¨
+you have seen it in the following contexts
+a) A bottle of is on the table.
+b) Everybody likes .
+c) Don’t have before you drive.
+d) We make out of corn.
+What other words fit into these contexts?
+a) b) c) d)
+tezguino 1 1 1 1 ¨
+motor oil 1 0 0 1
+tortillas 0 1 0 1
+choices 0 1 0 0
+wine 1 1 1 0
+Based on these vectors, we conclude that ‘wine’ is very similar to
+‘tezguino’. ¨
+Natural Language Processing Words and Meaning
+Distributional semantics
+Distributional semantics develops methods for quantifying
+semantic similarities between words based on their distributional
+properties, meaning their neighboring words.
+The basic idea lays in the so-called distributional hypothesis:
+linguistic items with similar distributions have similar meanings.
+Thus the meaning of a word is defined by its distribution in language use.
+The basic approach is to collect distributional information in
+high-dimensional vectors, and to define distributional/semantic
+similarity in terms of vector similarity.
+Natural Language Processing Words and Meaning
+Distributional semantics
+Similar words are mapped into “close enough” vectors.
+Example : Vectors from sentiment analysis application, projected
+into 2-dimentional space.
+Natural Language Processing Words and Meaning
+Distributional semantics
+Lexical semantic relationships, represented as word vector
+dierences, are generally preserved.
+Example : Vectors projected into 2-dimentional space.
+Natural Language Processing Words and Meaning
+Distributional semantics
+The obtained vectors are called word embeddings.
+Each discrete word is embedded in a continuous vector space.
+The approach is called vector semantics and is the standard way
+to represent word meaning in NLP. All the learning algorithms we
+report are unsupervised.
+We discuss two families of word embeddings:
+Sparse vectors: Vector components are computed through
+some function of the counts of nearby words.
+Dense vectors: Vector components are computed through
+some optimisation or approximation process.
+Alternative classifications: frequency-based vs. prediction-based embeddings,
+and static vs. dynamic or contextual embeddings, presented in a later lecture.
+Natural Language Processing Words and Meaning
+Neural word embeddings
+©STAR7
+Natural Language Processing Words and Meaning
+Neural word embeddings
+Word embeddings can also be computed using neural networks.
+Generally speaking, neural word embeddings have the following
+properties:
+small number of dimensions, in the range r50..1000s
+vectors are dense
+the dimensions don’t have a clear interpretation
+components can be negative
+Neural word embeddings work better than previous embeddings in
+every NLP task.
+Natural Language Processing Words and Meaning
+Neural word embeddings
+The neural word embeddings we introduce in this lecture are
+static, meaning that the presented methods learn one fixed
+embedding for each word in the vocabulary.
+Later we will introduce dynamic (or contextual) embeddings such as BERT,
+which depend on specific sentences or documents.
+Natural Language Processing Words and Meaning
+Word2vec
+Word2vec is a software package including two dierent algorithms
+for learning word embeddings:
+skip-gram with negative sampling (SGNS)
+continuous bag-of-words (CBOW)
+We look into skip-gram in detail.
+Idea : Instead of counting how often a context word appears near
+a target word, we train a classifier on the following binary
+prediction task:
+Is a given context word likely to appear near a given target
+word?
+We don’t really care about this prediction task: instead, we use the
+learned parameters as the word embeddings.
+Natural Language Processing Words and Meaning
+Skip-gram
+More specifically, the basic steps of the skip-gram algorithm are as
+follows.
+For each target word wt P V:
+treat wt and any neighboring context word wc as positive
+examples
+randomly sample other words wn P V, called noise words, to
+produce negative examples for wt
+Use logistic regression to train a classifier to distinguish positive
+and negative examples.
+Use the learned weights as the embeddings.
+Natural Language Processing Words and Meaning
+Example
+Consider a specific word position in the training text and a context
+window of size ˘2:
+Assume a ratio of 1:2 between positive and negative examples. We
+get the following examples:
+Natural Language Processing Words and Meaning
+Logistic regression
+For any pair of words wt, u P V, we need to define the probability
+that u is/is not a context word for target word wt
+Pp` | wt, uq
+Pp´ | wt, uq “ 1 ´ Pp` | wt, uq
+For each w P V, we construct two complementary embeddings
+a target embedding etpwq P Rd
+a context embedding ec pwq P Rd
+Integer d is the size of the embedding. Operator etpwq is always
+assigned to target words, operator ec pwq is always assigned to
+context or noise words.
+Natural Language Processing Words and Meaning
+Logistic regression
+We use the dot product
+etpwq ¨ ec puq“|etpwq||ec puq| cos ◊
+where ◊ is the angle between etpwq and ec puq.
+We also use the logistic sigmoid function ‡, which maps real
+values to probabilities (values between 0 and 1)
+y
+x
+´2 ´1 0 1 2
+0
+0.5
+1 y “ ‡pxq “ 1
+1`e´x
+Natural Language Processing Words and Meaning
+Logistic regression
+We can now define
+Pp` | w, uq “ ‡petpwq ¨ ec puqq “ 1
+1 ` expp´etpwq ¨ ec puqq
+We then have (for fixed vector module)
+vectors etpwq, ec puq with small angle: positive cosine
+similarity, Pp` | w, uq close to one
+vectors etpwq, ec puq with large angle: negative cosine
+similarity, Pp` | w, uq close to zero
+Natural Language Processing Words and Meaning
+Logistic regression
+We also have
+Pp´ | w, uq “ 1 ´ Pp` | w, uq “ ‡p´etpwq ¨ ec puqq
+“ 1
+1 ` exppetpwq ¨ ec puqq
+Well-known property of the sigmoid function.
+Natural Language Processing Words and Meaning
+Training
+Yura Timoshenko on Unsplash
+Natural Language Processing Words and Meaning
+Training
+For simplicity, let us consider a dataset with only one
+target/context pair pw, uq, along with k noise words v1, v2,..., vk
+(negative examples).
+Negative examples are related to contrastive learning paradigm.
+Skip-gram makes the simplifying assumption that all (positive and
+negative) context words are independent. Then the log-likelihood
+of the data is
+LLw “ log ˜
+Pp` | w, uq
+π
+k
+i“1
+Pp´ | w, vk q
+¸
+“ log Pp` | w, uq ` ÿ
+k
+i“1
+log Pp´ | w, vk q
+Natural Language Processing Words and Meaning
+Training
+LLw “ log Pp` | w, uq ` ÿ
+k
+i“1
+logp1 ´ Pp` | w, vk qq
+“ log ‡petpwq ¨ ec puqq ` ÿ
+k
+i“1
+logp1 ´ ‡petpwq ¨ ec pvk qqq
+We can alternatively minimise the inverse of LLw , which in case of
+the logistic regression is the cross-entropy loss function
+LCE “ ´ log ‡petpwq ¨ ec puqq ´ ÿ
+k
+i“1
+logp1 ´ ‡petpwq ¨ ec pvk qqq
+We are omitting term 1
+pk`1q , regarding it as a constant.
+Natural Language Processing Words and Meaning
+Training
+The model parameters are the two R|V |ˆd matrices with the target
+and context embeddings etpwq, ec pwq, w P V, which are randomly
+initialised.
+By making an update to minimise LCE we
+force an increase in similarity (dot product) between etpwq
+and ec puq
+force a decrease in similarity between etpwq and ec pvk q, for all
+of the noise words vk .
+When several target words are involved, LCE is not convex and there are several
+local minima.
+Natural Language Processing Words and Meaning
+Training
+We train the model with stochastic gradient descent, as usual
+for logistic regression.
+Textbook derives the gradient for the cross-entropy loss function.
+In the end, we retain the target embeddings etpwq and ignore the
+context embeddings ec pwq.
+In some applications, improvement in performance are reported by using
+et pwq ` ec pwq as the final word embeddings.
+Natural Language Processing Words and Meaning
+Geometric interpretation
+Target vector etpwq is surrounded by its context vectors ec pujq,
+which form a “thin” hypercone (dashed lines)
+x
+y
+z
+etpwq
+ec pu1q
+ec pu2q
+ec pu3q
+Natural Language Processing Words and Meaning
+Geometric interpretation
+Let w be a target word with context words uj ’s. Let also w1 be a
+target word similar to w.
+Then we have that
+ec pujq form a thin cone surrounding vector etpwq
+vector etpw1
+q must be placed within that cone, because w1
+and w share their context words
+etpwq and etpw1
+q are forced to be at a small angle
+As a result, similar words cluster together.
+With a similar reasoning, we can argue that dierent words repel
+each other.
+Natural Language Processing Words and Meaning
+Practical issues
+Natural Language Processing Words and Meaning
+Practical issues
+Clean up text: convert any punctuation into token <PERIOD>.
+Remove all words w such that f pwq § D (usually D “ 5):
+greatly reduces issues due to noise in the data
+improves the quality of the vector representation
+Indexing: convert words in V to non-negative integers and back
+again, this makes your code simpler.
+Usually, integers are assigned in descending frequency order (most frequent
+word is assigned integer 0).
+Natural Language Processing Words and Meaning
+Practical issues
+Words that show up very often, such as ‘the’, ‘of’, and ‘for’, don’t
+provide much context and are often regarded as noise.
+The process of discarding occurrences of these words by means of
+some probability distribution is called subsampling.
+We discard occurrence wi with probability given by
+Ppwiq “ 1 ´
+c t
+zpwiq
+where zpwiq is the normalized frequency of wi, and t is a threshold
+parameter depending on dataset size.
+Example : With 107 word occurrences you may use t “ 10´5.
+Then if zpwiq “ 0.1 we get Ppwiq “ 0.99, that is, we leave in the
+data 104 occurrences of wi.
+Natural Language Processing Words and Meaning
+Practical issues
+The ratio k between the positive and the negative examples is a
+hyperparameter and must be adjusted on the development set.
+The noise words are chosen according to the relative frequency
+estimator and an – corrector
+P–pvq “ f pvq–
+∞
+wPV pf pwqq–
+Similarly to the PPMI case, – “ .75 gives better performance in most
+applications.
+Natural Language Processing Words and Meaning
+Practical issues
+Choice of hyperparameter L, specifying context window size, will
+be discussed later.
+Once hyperparameter L is fixed, context window size can be
+chosen randomly in the range r1..Ls, with uniform distribution.
+This results in linear decay for context words, depending on
+distance from target word:
+words at distance 1 from target will be available with P “ 1
+words at distance L from target will be available with P “ 1
+L
+Natural Language Processing Words and Meaning
+Practical issues
+Should we estimate one embedding per word form or else estimate
+distinct embeddings for each word sense?
+Intuitively, if word representations are to capture the meaning of
+individual words, then words with multiple meanings should have
+multiple embeddings.
+However, in certain applications this is unnecessary, because the embedding of
+a word form is a linear combination of the embeddings of the underlying senses;
+see Arora et al. (2018).
+A few other tricks are discussed in the word2vec original papers.
+Natural Language Processing Words and Meaning
+Miscellanea
+©allrecipes
+Natural Language Processing Words and Meaning
+FastText
+FastText is an embedding that deals with unknown words and
+sparsity in languages with rich morphology, by using subword
+models.
+FastText is an extension of word2vec.
+Each word in fastText is represented by itself plus a bag of
+character N-grams, for bounded values of N.
+A character N-gram is a sequence of N characters. We will introduce N-grams
+in some later lecture on language models.
+Natural Language Processing Words and Meaning
+FastText
+Example : With N “ 3 the word ‘where’ would be represented by
+the following strings ( is a boundary marker)
+where, wh, whe, her, ere, re
+Then a skip-gram embedding is learned for each N-gram, and the
+word ‘where’ is represented as the sum of all of the resulting
+embeddings.
+In morphologically rich languages (MRLs), words display
+productive internal structure. These regularity are then captured
+by fastText.
+Natural Language Processing Words and Meaning
+GloVe
+Global Vectors, or GloVe for short, is an embedding that accounts
+for global corpus statistics, which was somehow disregarded by
+word2vec.
+GloVe combines the intuitions of count-based models like PPMI,
+while also capturing the linear structures used by methods like
+word2vec.
+In the original paper for GloVe (Pennington et al., 2014), a mathematical
+comparison between this embedding and word2vec is provided.
+Natural Language Processing Words and Meaning
+Visualizing word embeddings
+Word embeddings can be used to visualise the meaning of a
+word w.
+Most commonly used methods:
+listing the words in V with highest cosine similarity with w.
+Locality-sensitive hashing (LSH) can be used, that hashes similar input
+items into the same buckets with high probability.
+project the d dimensions of a word embedding down into 2
+dimensions.
+t-distributed stochastic neighbor embedding (t-SNE) is used, preserving
+metric properties.
+Natural Language Processing Words and Meaning
+Semantic properties
+Both sparse and dense vectors are sensible to the context window
+size used to collect counts, controlled by hyperparameter L.
+We generally work with 2 to 20 words in the context.
+The choice of L depends on the goals of the representation:
+small values of L provide semantically similar words with the
+same parts of speech.
+With a window ˘2, ‘Hogwarts’ provides ‘Sunnydale’ and ‘Evernight’
+(other fictional schools).
+larger values of L provide words that are topically related but
+not similar.
+With a window ˘5, ‘Hogwarts’ provides ‘Dumbledore’, ‘Malfoy’ and
+‘half-blood’ (words topically related to the Harry Potter series).
+Natural Language Processing Words and Meaning
+Semantic properties
+Another semantic property of embeddings is their ability to capture
+relational meanings.
+Word embeddings can be used to solve analogy problems, usually
+expressed in the form:
+Apple is to tree as grape is to .
+The parallelogram model can be used for solving such problems:
+Natural Language Processing Words and Meaning
+Fairness & bias
+Unfortunately, word embeddings also reproduce the implicit biases
+and stereotypes that are latent in the text.
+Example : On a standard dataset, embedding similarly suggests
+the analogy ‘father’ is to ‘doctor’ as ‘mother’ is to ‘nurse’.
+This could result in what is called allocational harm, when a
+system allocates resources (jobs or credit) unfairly to dierent
+groups.
+Embeddings not only reflect the statistics of their input corpora, but have also
+been reported to amplify bias. This is a current research topic.
+Natural Language Processing Words and Meaning
+Evaluation
+Natural Language Processing Words and Meaning
+Evaluation
+Extrinsic evaluation : Use the model to be evaluated in some
+end-to-end application (as for instance sentiment analysis, machine
+translation, etc.) and measure performance.
+Dicult to do reliably, time consuming.
+Intrinsic evaluation : Look at performance of model in isolation,
+with respect to a given evaluation measure.
+For word embedding, several similarity datasets; see next slide.
+Natural Language Processing Words and Meaning
+Evaluation
+The most common evaluation metric for embedding models is
+extrinsic evaluation on end-to-end tasks: machine translation,
+sentiment analysis, etc.
+Three types of intrinsic evaluation
+word similarity: compute a numerical score for the semantic
+similarity between two words;
+Example : car, automobile
+word relatedness: compute the degree of how much one word
+has to do with another word;
+Example : car, highway
+word analogy: comparison of two things to show their
+similarities;
+Example : tree : leaf :: flower : petal
+Natural Language Processing Words and Meaning
+Evaluation
+Several datasets available for intrinsic evaluation:
+WordSim-353 and SimLex-999 are collection for measuring
+word relatedness and similarity for word pairs in isolation.
+Stanford Contextual Word Similarity (SCWS) and
+Word-in-Context (WiC) datasets provide pairs of words in
+their sentential context, oering richer evaluation scenarios.
+Several sets from SemEval-2012 Task 2 provide analogy
+tasks covering morphology, lexicographic and encyclopedia
+relations.
+Natural Language Processing Words and Meaning
+Cross-lingual word embedding
+©cristinn – Adobe Stock
+Natural Language Processing Words and Meaning
+Cross-lingual word embedding
+Cross-lingual word embeddings encode words from two or more
+languages in a shared high-dimensional space.
+Vectors representing words with similar meaning are closely
+located, regardless of language.
+Ruder et al., 2019
+Natural Language Processing Words and Meaning
+Cross-lingual word embedding
+Cross-lingual word embeddings
+are very useful in comparing the meaning of words across
+languages
+are key to applications such as machine translation,
+multilingual lexicon induction, and cross-lingual information
+retrieval
+enable model transfer between resource-rich and low-resource
+languages, by providing a common representation space
+Natural Language Processing Words and Meaning
+Cross-lingual word embedding
+The class of objective functions minimized by most cross-lingual
+word embedding methods can be formulated as
+J “ L1 `¨¨¨` L¸ `
+where Li is the monolingual loss of the i-th language and  a
+regularization term.
+Joint optimization of multiple non-convex losses is dicult
+most approaches optimize one loss at a time, while keeping
+certain variables fixed
+this step-wise approach is approximate and does not
+guarantee to reach even a local optimum
+Natural Language Processing Words and Meaning
+Cross-lingual word embedding
+The choice of multilingual parallel data sources is more important
+for the model performance than the actual underlying architecture.
+Methods dier along the following two dimensions.
+Type of text alignment: at the level of words, sentences, or
+documents, which introduce stronger or weaker supervision.
+Type of text comparability: exact translations, weak
+translation, or similar meaning.
+Natural Language Processing Words and Meaning
+Cross-lingual word embedding
+Extending the learning process from bilingual to multilingual
+settings improves results, as reported on many standard tasks.
+Variation in ambiguity: ambiguity for word w in one language
+does not transfer to the translation of w in another language.
+The general hypothesis is that variation in ambiguity acts as a
+form of naturally occurring supervision.
+Natural Language Processing Words and Meaning
+Research papers
+Alfons Morales on Unsplash
+Natural Language Processing Words and Meaning
+Research papers
+Title: Neural Word Embedding as Implicit Matrix Factorization
+Authors: Omer Levy, Yoav Goldberg
+Conference: NIPS 2014
+Content: This paper shows that skip-gram with negative-sampling
+implicitly factorises a word-context matrix with PMI shifted by a
+global constant.
+https://papers.nips.cc/paper/2014/file/
+feab05aa91085b7a8012516bc3533958-Paper.pdf
+Natural Language Processing Words and Meaning
+Research papers
+Title: Problems With Evaluation of Word Embeddings Using Word
+Similarity Tasks
+Authors: Manaal Faruqui, Yulia Tsvetkov, Pushpendre Rastogi,
+Chris Dyer
+Conference: Proceedings of the 1st Workshop on Evaluating
+Vector-Space Representations for NLP
+Content: In this paper we present several problems associated
+with the evaluation of word vectors on word similarity datasets,
+and summarize existing solutions. Our study suggests that the use
+of word similarity tasks for evaluation of word vectors is not
+sustainable and calls for further research on evaluation methods.
+https://aclanthology.org/W16-2506/
+Natural Language Processing Words and Meaning
+Research papers
+Title: A Survey of Cross-lingual Word Embedding Models
+Authors: Sebastian Ruder, Ivan Vuli´c, Anders Sogaard
+Conference: Proceedings of the 1st Workshop on Evaluating
+Vector-Space Representations for NLP
+Content: This survey provides a comprehensive typology of
+cross-lingual word embedding models, and shows that many of the
+models presented in the literature optimize for the same objectives.
+https://www.jair.org/index.php/jair/article/view/11640
+Natural Language Processing Words and Meaning
+Have fun!
+Publicly available embedding projector.
+https://projector.tensorflow.org
+Natural Language Processing Words and Meaning

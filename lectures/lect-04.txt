@@ -1,0 +1,1152 @@
+Lecture 5/6:
+Transformers, BERT
+Natural Language Processing
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+3
+● Encoder-decoder handles variability in the length
+● Attention mechanism (dot product over q,k,v…) allows to “remember”
+only the relevant information from the encoder states for each
+decoder state
+● self-attention
+Recap from last time and important concepts
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+4
+● Understanding Transformer architectures
+● default Transformer from 2017 vs
+encoder-based Transformer models
+such as BERT
+● Self-attention in BERT
+Today’s goals
+The Transformer (Vaswani et al., 2017)
+What are the unknown elements?
+• Multi-head attention
+• Add & Norm
+• Positional embeddings
+• Open vocabulary through BPE
+6 | Dr. Martin Tutek
+The Transformer
+The Transformer attention block
+The Transformer attention block
+Encoder part of the Transformer
+block
+• Inputs: {xl
+i
+}n
+i=1; xi 2 Rdm
+• x0
+i ! word embeddings
+Goal: contextualize word embeds.
+1. Transform each embedding to its
+query, key and value reprs.
+2. Apply pairwise attention
+between all inputs
+3. Use the outputs as word
+embeddings for next layer 12 | Dr. Martin Tutek
+The Transformer attention block
+1. Each layer l has its own query, key and value linear transformation
+Wl
+q, Wl
+k, Wl
+v 2 Rdm⇥dm
+2. Transform the inputs of the current layer {xl
+i
+} into the keys, queries and
+values
+Q = Wq({xl
+i}) K = Wk({xl
+i}) V = Wv({xl
+i})
+3. Apply scaled dot-product attention
+Attention(Q, K, V) = softmax ✓ QKT
+pdm
+◆
+V
+13 | Dr. Martin Tutek
+The Transformer attention block: scaled dot-product
+Figure from Vaswani et al., 2017
+Attention(Q, K, V) = softmax ✓ QKT
+pdm
+◆
+V
+• Matmul between Q and K !
+energy
+• Masking (why?)
+• We might not want to attend to
+all tokens
+• Output = weighted sum
+14 | Dr. Martin Tutek
+The Transformer attention block: multi-head attention
+However: we are using multi-head
+attention!
+Idea: there could be multiple aspects
+in which two tokens can be similar
+• Intuition: each hidden
+dimension ⇡ one linguistic
+feature
+• ! perform multiple energy
+computations
+15 | Dr. Martin Tutek
+The Transformer attention block: residual connection
+We use residual connections with the
+input of the layer
+1. ˆxl is the output of attention
+ˆxl = Attention(Ql
+, Kl
+, Vl
+)
+2. We apply the residual
+connection and normalize
+xl⇤ = LayerNorm(xl + ˆxl
+)
+19 | Dr. Martin Tutek
+The Transformer attention block: multi-head attention
+Recall: Transform the inputs of the current layer {xl
+i
+} into the keys, queries
+and values
+Q = Wq({xl
+i}) K = Wk({xl
+i}) V = Wv({xl
+i})
+Each matrix Q, K, V 2 Rn⇥dm , where dm is the model dimension.
+Split each query/key/value into h heads (aspects) by reshaping.
+Q, K, V 2 Rn⇥dm ! Q, K, V 2 Rn⇥h⇥dm/h
+• Note: dm has to be divisible by h
+Remaining process continues as usual. 16 | Dr. Martin Tutek
+The Transformer attention block: multi-head attention
+Recall: 3. Apply scaled dot-product attention
+Attention(Q, K, V) = softmax ✓ QKT
+pdm
+◆
+V
+Apply attention h times in parallel, then concatenate the results.
+Attentionj(Qj, Kj, Vj) = softmax QjKT
+p
+j
+dm/h
+!
+Vj
+Where {Q, K, V}h
+j=1 are different heads.
+17 | Dr. Martin Tutek
+The Transformer attention block: multi-head attention
+Although this entire process happens
+behind the scenes, we will still refer
+to (multi-head) attention as
+Attention(Q, K, V) = softmax ✓ QKT
+pdm
+◆
+V
+for brevity.
+18 | Dr. Martin Tutek
+The Transformer attention block: position-wise linear layer
+3. We apply an extra linear
+transformation to each
+individual representation
+xl+1 = LayerNorm(xl⇤ + fl
+hh(xl⇤
+))
+Where fhh is an arbitrary
+transformation (single hidden
+layer NN)
+4. We use xl+1 as the input to the
+next layer l + 1
+20 | Dr. Martin Tutek
+The Transformer
+Positional embeddings
+Positional embeddings
+The Transformer processes all tokens in parallel – there is no information
+about word order which in RNNs originated from recurrence.
+Idea: use functions which depend on position of token in sequence. The
+closer the tokens, the higher the similarity of the functions.
+• Sine and cosine waves
+PE(pos,2i) = sin(pos/100002i/dm ) | {z } Even dimensions
+PE(pos,2i+1) = cos(pos/100002i/dm ) | {z } Even dimensions
+• We sum the positional embedding vector to the token embedding23 | Dr. Martin Tutek
+Positional embeddings
+24 | Dr. Martin Tutek
+Recap: Transformer for machine translation
+We studied the Transformer encoder-decoder for machine translation
+Image source: The illustrated Transformer
+The model is built of stacked encoder and decoder blocks 3 | Dr. Martin Tutek
+Recap: Transformer encoder-decoder
+The encoder and decoder are made of stacked encoder and decoder blocks
+4 | Dr. Martin Tutek
+Recap: Transformer encoder-decoder
+5 | Dr. Martin Tutek
+Recap: Transformer encoder and decoder block
+The encoder and decoder blocks are different – the decoder block has an
+additional encoder-decoder attention (cross-attention) layer
+6 | Dr. Martin Tutek
+Recap: Transformer encoder block
+Each Transformer encoder block
+consists of:
+1. Self-attention: contextualize
+representations
+2. Residual connection +
+normalization
+3. Feed-forward layer (1 hidden
+layer NN)
+4. Residual connection +
+normalization
+7 | Dr. Martin Tutek
+Recap: Transformer encoder-decoder
+8 | Dr. Martin Tutek
+Recap: Transformer decoding in practice
+Transformer decoding gif
+9 | Dr. Martin Tutek
+Next steps?
+Next steps?
+BERT
+Fine-tuning BERT
+Variants of pretraining tasks
+10 | Dr. Martin Tutek
+Motivation
+The transformer encoder-decoder model is really good at
+sequence-to-sequence tasks
+• It scales well (to many layers & parameters)
+• It performs well on long sequences
+• It’s easier to optimize (residual connections)
+• It’s faster to run (parallel processing in encoder)
+However – we can only use it for the task it was trained on
+11 | Dr. Martin Tutek
+Motivation
+Transfer learning
+... is applying knowledge gained when solving one task to a related task.
+Gained knowledge ! encoded in a trained model.
+Where have we seen something like this before?
+• Word2vec (CBOW & Skip-gram)
+We train the word embeddings on an auxiliary task, then use them as input
+for other models Can we apply this to Transformer encoders to obtain
+pretrained contextualized embeddings?
+12 | Dr. Martin Tutek
+BERT
+Next steps?
+BERT
+Fine-tuning BERT
+Variants of pretraining tasks
+13 | Dr. Martin Tutek
+BERT
+14 | Dr. Martin Tutek
+BERT
+What we have
+• A model: the Transformer
+What we want
+• Pretrained contextualized word representations
+What we need
+• The auxiliary pretraining task
+• ... ideally, it should not require labeled data (expensive)
+15 | Dr. Martin Tutek
+BERT: pretraining objective
+Recall: what was the word2vec training objective?
+• CBOW: predict center word given context words
+Today the was good
+mensa
+Σ
+lecture weather
+• Skip-gram: predict context words given center word
+Can we use a similar task with Transformer models?
+16 | Dr. Martin Tutek
+BERT: pretraining objective
+Today the was good
+mensa
+Transformer
+lecture weather
+s1 s2 s3 s4 s5
+17 | Dr. Martin Tutek
+BERT: pretraining objective
+Today the was good
+mensa
+Transformer
+lecture weather
+s1 s2 s3 s4 s5
+1. For an input sequence
+{xi}n
+i=1, we mask an
+input token(s)
+2. We encode the inputs
+with a Transformer
+encoder
+3. We reconstruct the
+masked token(s)
+What is masking?
+18 | Dr. Martin Tutek
+BERT: masked language modeling (MLM)
+The Transformer model contextualizes an input sequence {xi}n
+i=1 of (subword)
+tokens into a sequence of hidden states {si}n
+i=1.
+1. With probability pmlm, mask each input token (pmlm = 0.15)
+2. If a token is masked
+• 80% of the time, replace it with a special <MASK> token
+• 10% of the time, replace it with a random token
+• 10% of the time, do not mask it
+3. Only for the masked tokens
+• Predict which token was masked
+19 | Dr. Martin Tutek
+BERT: masked language modeling (MLM) [Image source]
+20 | Dr. Martin Tutek
+BERT: masked language modeling (MLM)
+And... it works
+GLUE Test results (GLUE benchmark). Table from BERT paper
+However – we are not there yet
+• How do we obtain sentence representations?
+21 | Dr. Martin Tutek
+BERT: next sentence prediction (NSP)
+We want to have a sentence
+representation out-of-the-box
+1. We add a special CLS token as
+the sentence representation
+2. We add a special SEP token to
+separate two input sentences
+3. We predict (based on the CLS
+token) if Sent.1 directly precedes
+Sent.2 in the pretraining dataset
+22 | Dr. Martin Tutek
+BERT: next sentence prediction (NSP)[Image source]
+23 | Dr. Martin Tutek
+BERT: pretraining
+Combining the MLM and NSP objectives:
+1. Take a large corpus of unstructured text (Wikipedia, BookCorpus) and
+retain information about position of sentences in each article
+2. Create the input sequence: in = [CLS]{x1
+i }n1
+i=1[SEP]{x2
+i }n2
+i=1
+2.1 Sample Sentence_1 from the dataset
+2.2 With pnsp = 0.5, take Sentence_2 as the following sentence (heads) or
+randomly sample it (tails)
+3. Mask pmlm = 0.15 of non-special input tokens (recall: 80/10/10)
+4. Encode inputs with transformer encoder: trf(in) ! {si}n1+n2+2
+i=1
+5. Pretraining tasks
+5.1 MLM: reconstruct masked tokens si ! xi 8i 2 {masked};
+5.2 NSP: predict if sentences are successors s1 ! {0, 1}. 24 | Dr. Martin Tutek
+BERT: summary
+BERT is a pretrained language model (PLM)
+• Through a language modeling pretraining task, the model has learned to
+recognize patterns of language and apply them for the task of text
+reconstruction
+• Text reconstruction is, however, rarely useful in isolation
+• In practice: use the PLM as a starting point (a very good initialization) for
+fine-tuning (additional training) for another task
+25 | Dr. Martin Tutek
+BERT: applications
+Now we have the pretrained BERT – a Transformer encoder.
+What’s next?
+• How to use this model for downstream tasks?
+26 | Dr. Martin Tutek
+BERT
+Fine-tuning BERT
+Using BERT for NLP tasks
+Fine-tuning is the procedure where we start from a base pretrained model
+and adapt its internal representations to our task.
+Fine-tuning variants:
+1. Vanilla fine-tuning: add a decoder head to the model, then:
+1.1 Train only the decoder head;
+1.2 Train progressively more layers: first the decoder head, then also the last
+layer, then also the second to last ...;
+1.3 Train the entire network at the same time, maybe with different learning
+rates per layer.
+2. Adapters: additional randomly initialized layers inserted inside the
+transformer layers
+3. Prompting & in-context learning: future lectures 27 | Dr. Martin Tutek
+Using BERT for NLP tasks
+What exactly are decoder heads?
+Randomly initialized additional layers (usually linear) added on top of the
+pretrained model which perform the downstream task.
+28 | Dr. Martin Tutek
+Using BERT: single sequence classification
+Image from BERT paper
+For single sequence classification:
+1. Add a randomly initialized task
+decoder head to the model
+2. Encode the sequence along with
+the [CLS] special token
+3. Use the [CLS] representation as
+input to decoder head
+Alternatives to using CLS?
+• Averaging over token
+representations
+• ... from the last four layers 29 | Dr. Martin Tutek
+Using BERT: sentence pair classification
+Image from BERT paper
+For pair sequence classification:
+1. Add a randomly initialized task
+decoder head to the model
+2. Encode both sequences along
+with the [CLS] special token
+3. Use the [CLS] token
+representation as input to
+decoder head
+30 | Dr. Martin Tutek
+Using BERT: span extraction QA
+Image from BERT paper
+For span extraction QA:
+1. Add randomly initialized
+start-of-span and end-of-span
+vectors to the model.
+2. Encode both sequences
+3. Highest dot product of token
+representation with
+start-of-span and end-of-span is
+the predicted span
+• ... such that end-of-span >
+start-of-span
+31 | Dr. Martin Tutek
+Using BERT: sequence labeling
+Image from BERT paper
+For sequence labeling:
+1. Add a randomly initialized task
+decoder head to the model
+2. Encode the sequence along with
+the [CLS] special token
+3. Use the token representations
+as inputs to decoder head
+32 | Dr. Martin Tutek
+BERT
+Variants of pretraining tasks
+Variants of pretraining tasks
+We have used MLM and NSP – are there some better tasks for pretraining
+language models?
+Perhaps in an encoder-decoder setup?
+Image from BART paper
+33 | Dr. Martin Tutek
+Variants of pretraining tasks
+• Language modeling
+• Token masking: MLM
+• Token deletion: masking, but completely removes tokens from input –
+model needs to determine where a token is missing
+• Text infilling: masking, but multiple tokens are replaced with a single
+[MASK] token at the same time
+• Sentence permutation: input permuted sentence, reconstruct correct
+word order (linearization)
+• Document rotation: document is rotated so that it starts from a random
+token. The model has to determine the actual start of the document.
+34 | Dr. Martin Tutek
+Variants of (supervised) pretraining tasks
+What if we decide to use supervised data – but from various datasets?
+Image from T5 paper
+35 | Dr. Martin Tutek
+Pretrained language model architectures
+Image from BART paper 36 | Dr. Martin Tutek
+Takeaways
+• BERT is a pretrained language model which produces contextualized
+token representations of input TeXstudio
+• It can be used as an initialization (starting point) for fine-tuning
+task-specific models
+• Extras: [CLS] and [SEP] tokens
+• Applications of BERT in classification, sequence labeling and
+span-extraction QA
+• Other pretraining tasks are also viable
+• Unsupervised: sentence permutation, text iniflling
+• Supervised: translation, summarization
+37 | Dr. Martin Tutek
+Post-BERT Era
+Post-BERT architectures
+Learning goals
+developments of the post-BERT
+era
+different self-supervised
+objectives
+how to tackle BERTs critical
+shortcomings
+SUCCESSORS OF BERT
+October 2018 - BERT
+BERT (Devlin et al., 2018) is a
+bidirectional contextual embedding
+model purely relying on Self-Attention
+by using multiple Transformer encoder
+blocks.
+BERT (and its successors) rely on the
+Masked Language Modelling objective
+during pre-training on huge unlabelled
+corpora of text.
+ 10/2018 1943
+c Post-BERT Era – 1 / 21
+SUCCESSORS OF BERT
+February 2019 - GPT2
+Radford et al., 2019 massively scale up
+their GPT model from 2018 (up to 1.5
+billion parameters). Despite the size,
+there are only smaller architectural
+changer, thus it remains a
+unidirectionally contextual model.
+Controversial debate about this
+model, since OpenAI (at first) refuses
+to make their pre-trained architecture
+publicly available due to concerns
+about “malicious applications”.
+October 2018 - BERT
+BERT (Devlin et al., 2018) is a
+bidirectional contextual embedding
+model purely relying on Self-Attention
+by using multiple Transformer encoder
+blocks.
+BERT (and its successors) rely on the
+Masked Language Modelling objective
+during pre-training on huge unlabelled
+corpora of text.
+ 10/2018 1943 02/2019 06/2019
+c Post-BERT Era – 1 / 21
+SUCCESSORS OF BERT
+February 2019 - GPT2
+Radford et al., 2019 massively scale up
+their GPT model from 2018 (up to 1.5
+billion parameters). Despite the size,
+there are only smaller architectural
+changer, thus it remains a
+unidirectionally contextual model.
+Controversial debate about this
+model, since OpenAI (at first) refuses
+to make their pre-trained architecture
+publicly available due to concerns
+about “malicious applications”.
+October 2018 - BERT
+BERT (Devlin et al., 2018) is a
+bidirectional contextual embedding
+model purely relying on Self-Attention
+by using multiple Transformer encoder
+blocks.
+BERT (and its successors) rely on the
+Masked Language Modelling objective
+during pre-training on huge unlabelled
+corpora of text.
+1943 02/2019
+June 2019 - XLNet
+Yang et al., 2019 design a new
+pre-training objective in order to
+overcome some weaknesses they
+spotted in the one used by BERT.
+The use Permutation Language
+Modelling to avoid the discrepancy
+between pre-training and fine-tuning
+introduced by the artificial MASK
+token.
+ 10/2018 06/2019
+c Post-BERT Era – 1 / 21
+SUCCESSORS OF BERT
+February 2019 - GPT2
+Radford et al., 2019 massively scale up
+their GPT model from 2018 (up to 1.5
+billion parameters). Despite the size,
+there are only smaller architectural
+changer, thus it remains a
+unidirectionally contextual model.
+Controversial debate about this
+model, since OpenAI (at first) refuses
+to make their pre-trained architecture
+publicly available due to concerns
+about “malicious applications”.
+October 2018 - BERT
+BERT (Devlin et al., 2018) is a
+bidirectional contextual embedding
+model purely relying on Self-Attention
+by using multiple Transformer encoder
+blocks.
+BERT (and its successors) rely on the
+Masked Language Modelling objective
+during pre-training on huge unlabelled
+corpora of text.
+1943 02/2019
+June 2019 - XLNet
+Yang et al., 2019 design a new
+pre-training objective in order to
+overcome some weaknesses they
+spotted in the one used by BERT.
+The use Permutation Language
+Modelling to avoid the discrepancy
+between pre-training and fine-tuning
+introduced by the artificial MASK
+token.
+ 06/2019 10/2019
+October 2019 - T5
+T5 (Raffel et al., 2019) a complete
+encoder-decoder Transformer based
+architecture (text-to-text transfer
+transformer).
+They approach transfer learning by
+transforming all inputs as well as all outputs
+to strings and fine-tuned their model
+simultaneously on data sets with multiple
+different tasks.
+ 10/2018 03/2020 2018
+c Post-BERT Era – 1 / 21
+SUCCESSORS OF BERT
+February 2019 - GPT2
+Radford et al., 2019 massively scale up
+their GPT model from 2018 (up to 1.5
+billion parameters). Despite the size,
+there are only smaller architectural
+changer, thus it remains a
+unidirectionally contextual model.
+Controversial debate about this
+model, since OpenAI (at first) refuses
+to make their pre-trained architecture
+publicly available due to concerns
+about “malicious applications”.
+October 2018 - BERT
+BERT (Devlin et al., 2018) is a
+bidirectional contextual embedding
+model purely relying on Self-Attention
+by using multiple Transformer encoder
+blocks.
+BERT (and its successors) rely on the
+Masked Language Modelling objective
+during pre-training on huge unlabelled
+corpora of text.
+1943 02/2019
+June 2019 - XLNet
+Yang et al., 2019 design a new
+pre-training objective in order to
+overcome some weaknesses they
+spotted in the one used by BERT.
+The use Permutation Language
+Modelling to avoid the discrepancy
+between pre-training and fine-tuning
+introduced by the artificial MASK
+token.
+March 2020 - ELECTRA
+ELECTRA (Clark et al., 2020)
+introduces a discriminative pretraining strategy, allowing for a
+more efficient use of the
+pre-training corpus.
+Despite requiring two models, the
+computational costs, for achieving a
+similar performance, are reduced to
+this gain in efficiency.
+ 06/2019 10/2019
+October 2019 - T5
+T5 (Raffel et al., 2019) a complete
+encoder-decoder Transformer based
+architecture (text-to-text transfer
+transformer).
+They approach transfer learning by
+transforming all inputs as well as all outputs
+to strings and fine-tuned their model
+simultaneously on data sets with multiple
+different tasks.
+ 10/2018 03/2020 2018
+c Post-BERT Era – 1 / 21
+DIFFERENT PRE-TRAINING REGIMES (1)
+ELECTRA Clark et al, 2020
+ELECTRA consinsts of two separate models
+! (Small) generator model G + (large) Discriminator model D
+! This might resemble a GAN setup, but they are not trained in an
+adversarial manner
+Generator task: Masked language modeling
+Discriminator task: Replaced token detection
+! Predict for each token, whether it is "original" or produced by G
+ELECTRA learns from all of the tokens (not just from a small
+portion of 15%, like e.g. BERT)
+c Post-BERT Era – 2 / 21
+ELECTRA – ARCHITECTURE
+Joint pre-training:
+Source: Clark et al, 2020
+G and D are (Transformer) encoders which are trained jointly
+G replaces [MASK]s in an input sequence
+! Passes corrupted input sequence ~xcorrupt to D
+c Post-BERT Era – 3 / 21
+ELECTRA – TRAINING DETAILS
+Joint pre-training:
+Generation of samples:
+with approx. 15% of the tokens masked out (via choice of k)
+D predicts whether xt , t 2 1,..., T is "real" or generated by G
+Softmax output layer for G (probability distr. over all words)
+Sigmoid output layer for D (Binary classification real vs.
+generated)
+c Post-BERT Era – 4 / 21
+ELECTRA – TRAINING DETAILS
+Using the masked & corrupted input sequences, the (joint) loss can be
+written down as follows:
+Loss functions:
+Combined:
+with  set to 50, since the discriminator’s loss is typically much lower than the
+geneator’s.
+c Post-BERT Era – 5 / 21
+ELECTRA – TRAINING DETAILS
+Generator size:
+Same size of G and D:
+Twice the compute per training step + too challenging for D
+Smaller Generators are preferable (1/4 – 1/2 the size of D)
+Source: Clark et al, 2020
+Weight sharing (experimental):
+Same size of G and D: All weights can be tied
+G smaller than D: Share token & positional embeddings
+c Post-BERT Era – 6 / 21
+ELECTRA – MODEL COMPARISON
+Source: Clark et al, 2020
+Note: Different batch sizes (2k vs. 8k) for ELECTRA vs. RoBERTa/XLNet explain why
+same number of steps lead to approx. 1/4 of the compute for ELECTRA.
+c Post-BERT Era – 7 / 21
+ELECTRA – SOTA PERFORMANCE
+Performance differences vs. BERT/RoBERTa (GLUE dev set):
+Source: Clark et al, 2020
+SOTA performance (GLUE test set):
+* Avg. excluding QNLI to ensure comparability
+Source: Clark et al, 2020
+c Post-BERT Era – 8 / 21
+DIFFERENT PRE-TRAINING REGIMES (2)
+Autoregressive (AR) language modeling
+Factorizes likelihood to
+p(x) = Y
+T
+t=1
+p(xt |x< t)
+Only uni-directional (backward factorization also possible)
+vs. (Denoising) Autoencoding (AE)
+Reconstruct masked tokens x¯ from corrupted sequence xˆ:
+p(x¯|xˆ) = Y
+T
+t=1
+mt · p(xt |xˆ), with mt as masking indicator
+Possible "corruptions" (besides MLM):
+! Replacing words with predictions (cf. ELECTRA)
+! Shuffling tokens or dropping them
+c Post-BERT Era – 9 / 21
+DIFFERENT PRE-TRAINING REGIMES (2)
+Conceptual Differences
+AR: No corruption of input sequences required
+“Causal“ structure in AR approach (sometimes needed)
+AE: Assumes independence between corrupted tokens
+Question: Why?
+AR approach only conditions on left side context
+! No bidirectionality possible
+c Post-BERT Era – 10 / 21
+XLNET – MODEL INPUT
+Generation of samples:
+Randomly sample two sentences and use concatenation* as input
+[CLS] The fox is quick . [SEP]
+It jumps over the lazy dog . [SEP]
+*Nevertheless: XLNet does not use the NSP objective
+Additional encodings:
+Relative segment encodings:
+BERT adds absolute segment embeddings (EA & EB)
+XLNet uses relative encodings (~s+ & ~s)
+Relative Positional encodings:
+BERT encodes information about the absolute position
+(E0, E1, E2,...)
+XLNet uses relative encodings (Rij)
+c Post-BERT Era – 19 / 21
+XLNET – SPECIAL REMARKS
+Partial Prediction: Only predict the last tokens in a factoriztion
+order (reduces optimization difficulty)
+max
+✓
+Ez⇠ZT
+2
+4 X
+|z|
+t=c+1
+log p✓(xzt |xz<t)
+3
+5 , with c as cutting point
+Segment recurrence mechanism: Allow for learning extended
+contexts in Transformer-based architectures, see Dai et al. (2019)
+No independence assumption:
+Prediction of [New, York] given the factorization order [is, a, city, New, York]
+Source: Yang et al., 2019
+c Post-BERT Era – 20 / 21
+XLNET – SOTA PERFORMANCE
+Performance differences to BERT:
+Source: Yang et al., 2019
+SOTA performance:
+Source: Yang et al., 2019
+c Post-BERT Era – 21 / 21
+Post-BERT Era
+Tasks as text-to-text problem
+Learning goals
+reformulating classification tasks
+multi-task learning
+fine-tuning on task-prefixes
+RECAP: BERT, ROBERTA, ETC.
+Transformer encoder
+Training: Masked language modeling (or similar)
+BERT* learns an enormous amount of knowledge about language
+and the world through MLM training on large corpora
+Application: fine-tune on a particular task
+Great performance!
+Question: What’s not to like?
+*In what follows we will use BERT as a representative for this class of language models, i.e.
+models with a custom classification layer of each task, and only talk about BERT – but the
+discussion includes RoBERTa, Albert, XLNet etc.
+c Post-BERT Era – 1 / 19
+PROBLEMS WITH BERT (1)
+You need a different model for each task.
+(Because BERT is differently fine-tuned for each task.)
+! Not realistic in many real deployment scenarios, e.g., on mobile
+devices.
+Human learning: We arguably have a single model that solves all
+tasks!
+Question: Is there a framework that allows us to create a single
+model that solves all tasks?
+c Post-BERT Era – 2 / 19
+PROBLEMS WITH BERT (2)
+Two training modes: first (MLM) pretraining, then fine-tuning.
+Fine-tuning is supervised learning, i.e., learning from labeled
+examples.
+Arguably, learning from labeled examples is untypical for human
+learning.
+You never learn a task solely by being presented a bunch of
+examples, without explanation.
+Instead, in human learning, there is almost always a task
+description.
+c Post-BERT Era – 3 / 19
+PROBLEMS WITH BERT (2)
+Example: How to boil an egg.
+“Place eggs in the bottom of a saucepan.“
+“Fill the pan with cold water.“
+“Etc.“
+Notice that this is not an example but a description of the task
+Question: Is there a framework that allows us to leverage task
+descriptions?
+c Post-BERT Era – 4 / 19
+PROBLEMS WITH BERT (3)
+BERT has great performance, but . . .
+. . . only if the training set is large, generally 1000s of examples
+This is completely different from human learning!
+We do use examples in learning, but in most cases, only a few
+c Post-BERT Era – 5 / 19
+PROBLEMS WITH BERT (3)
+Example: Maybe the person teaching you how to boil an egg will
+show you how to do it one or two times
+But probably not 10 times
+Definitely not a 1000 times
+More practical concern: it’s very expensive to label 1000s of
+examples for each task (there are many tasks).
+Question: Is there a framework that allows us to learn from just a
+small number of examples?
+This is called few-shot learning.
+c Post-BERT Era – 6 / 19
+PROBLEMS WITH BERT (4)
+More subtle aspect of the same problem (i.e., large training sets):
+! Overfitting
+Even though performance looks good on standard train/dev/test
+splits, the deviation between the training set and the data actually
+encountered in real application can be large
+So our benchmarks often overestimate what performance would
+be in reality
+c Post-BERT Era – 7 / 19
+PROBLEMS WITH BERT – SUMMARY
+No true multitask learning
+Differs from the way humans learn
+No possibility/necessity to make use of a description of the task
+Overfitting
+c Post-BERT Era – 8 / 19
+REVISITING TEXT-TO-TEXT TASKS
+Example: Machine Translation
+Source: Sutskever et al., 2014
+Input: Text in source language
+Output: Text in target language
+c Post-BERT Era – 9 / 19
+REVISITING FINE-TUNING OF BERT
+Source: Devlin et al., 2019
+First row: (sequence-level) classification
+Second row: sequence tagging = token-level classification
+c Post-BERT Era – 10 / 19
+FINE-TUNING + TEXT-TO-TEXT?
+Question: How does BERT know which task it is performing?
+It doesn’t!
+BERT just learns associations between text features and
+class distributions
+No meaningful internal representation of what “class 3“
+actually means
+Input: text; Output: [0 0 1 0 0 0]
+The fact that BERT does not “understand“ what task it is actually
+performing is the reason why one copy is needed per task
+c Post-BERT Era – 11 / 19
+FINE-TUNING + TEXT-TO-TEXT?
+Question: How could we “inform“ our model about the task?
+Model takes text as an input and can process.
+Why not describe the task in natural language?
+Assumption:
+Given the model sees 1000s of (inputs; ouput) pairs like ..
+(“<task description>: <input sample>“;“<class name>“)
+.. it will learn to associate ..
+! .. task descriptions to a set of class names
+! .. text features to class name distributions
+c Post-BERT Era – 12 / 19
+FINE-TUNING + TEXT-TO-TEXT?
+Question: How does a “good“ task description look like?
+Remember: The idea is to have a model that learns to
+associate the task descriptions with a set of class names
+Class names:
+! Could be pretty new/exotic terms the model is not familiar
+with after pre-training
+! It will learn to output them during fine-tuning when
+“triggered“ accordingly (i.e. with the right task description)
+Task descriptions:
+! Might be possible that the the model already saw some
+task descriptions during pre-training and has a meaningful
+representation for them.
+! On the other hand: Others might also be pretty new/exotic.
+c Post-BERT Era – 13 / 19
+FINE-TUNING + TEXT-TO-TEXT?
+For sentiment classification, I can just provide it with 1000s of training
+samples like
+(“<sentiment classification>: <input sample>“ ;
+“<positive/negative>“)
+The model will ..
+.. utilize already present knowledge about the task description.
+.. learn to associate the task description precisely with this label
+set
+c Post-BERT Era – 14 / 19
+FINE-TUNING + TEXT-TO-TEXT?
+Question: If I want the model to do sentiment classification, can I
+also just provide it with 1000s of training samples like
+(“<khaleesi>: <input sample>“;“<positive/negative>“)
+?
+(khaleesi1 just used as some random fantasy word here)
+c Post-BERT Era – 15 / 19
+FINE-TUNING + TEXT-TO-TEXT?
+Question: If I want the model to do sentiment classification, can I
+also just provide it with 1000s of training samples like
+(“<khaleesi>: <input sample>“;“<positive/negative>“)
+?
+(khaleesi1 just used as some random fantasy word here)
+Intuition: Yes! It basically does not matter, as long as the model
+is fine-tuned on this data2
+Fine-tuning important for the model to pick up on this “signal“ and
+output according text (corresponding the appropriate classes)
+1Khaleesi is a Dothraki title referring to the wife of the khal (cf. Game of Thrones).
+2
+Of course, using “good“ task descriptions (as shown on the previous slide) that are
+also meaningful to human readers make more sense as the model might learn quicker
+because they diverge less from the pre-training distribution.
+c Post-BERT Era – 15 / 19
+MULTI-TASK LEARNING?
+Taxonomy of transfer learning (Source: Ruder, 2019)
+c Post-BERT Era – 16 / 19
+MULTI-TASK LEARNING?
+Question: If the model can learn to link task descriptions to label
+sets, can it learn to perform multiple tasks at once?
+Yes, through fine tuning each task description1 will be linked to its
+label set:
+<task description a> ! {positive, negative}
+<task description b> ! {world, sports,
+business, sci/tech} Example from AG News
+<task description c> ! {spam, no spam}
+<task description d> ! {entailment,
+contradiction, neutral}
+1<task description a> (and so on) are just placeholders here.
+c Post-BERT Era – 17 / 19
+MULTI-TASK LEARNING?
+Question: Can we have one single model for both different
+classification tasks and generation tasks?
+Yes, we just have to design suitable task descriptions
+Examples for generative descriptions Raffel et al., 2020
+translate English to German: <input
+sample>
+summarize: <input sample>
+answer question: <input sample>
+Examples for classification descriptions Raffel et al., 2020
+binary classification: <input sample>
+predict sentiment: <input sample>
+c Post-BERT Era – 18 / 19
+TEXT-TO-TEXT TASKS
+Source: Raffel et al., 2020
+Important note: What we talked about as <task description>
+until now is commonly referred to as <task prefix>
+c Post-BERT Era – 19 / 19
+Using the Transformer
+Text-to-Text Transfer Transformer
+Learning goals
+shortcomings of BERT & Co.
+everything as text-to-text
+Dynamic Masking
+REVISITING TEXT-TO-TEXT TASKS
+Source: Raffel et al., 2020
+Ingredients:
+<task prefix> for each task
+! Concatenation with the input
+Output label / score formatted as string
+© Using the Transformer – 1 / 20
+TEXT-TO-TEXT TRANSFER TRANSFORMER
+Short summary:
+In short: T5 (bc of the five Ts)
+A complete encoder-decoder Transformer architecture
+Question: Why is this important?
+Relative positional embeddings
+All tasks reformulated as text-to-text tasks
+! Probably the most important innovation of this work
+From BERT-size ⇥2 (since enc-dec) up to 11B parameters
+Paradigm shift from Sequential Transfer Learning towards true
+Multi-Task Learning
+Nice Animation (similar to figure before)
+© Using the Transformer – 2 / 20
+INPUT AND OUTPUT FORMAT
+Input Side:
+SentencePiece framework w/ WordPiece tokens
+Add task-specific (text) prefix to the original input
+Choice of the prefix: Hyperparameter!!
+! Changing this had limited impact
+! No extensive experiments performed by the authors
+Output Side:
+Output as a word or a piece of text (also numerical similarity
+scores)
+If output not present in set of potential alternatives, prediction
+considered as wrong (many other possible ways; this is not trivial)
+© Using the Transformer – 3 / 20
+TASK PREFIX VS. PROMPTING
+Adding task-specific (text) prefix:
+Add task-specific (text) prefix to the original input
+Model is fine-tuned on samples prepended with this prefix
+! It learns to recognize what it is expected to do when encountering
+a specific prefix at test time
+! Probably because of this: limited impact found by the authors
+Prompting:
+Refers to just querying a trained w/o fine-tuning it (cf. next chapter)
+Paradigm of Few-/Zero-Shot Learning
+This is found to have a huge impact on model performance
+© Using the Transformer – 4 / 20
+ARCHITECTURAL DIFFERENCES
+Attention patterns (top) and Schematics of considered
+architectures (bottom)
+Source: Raffel et al., 2020
+© Using the Transformer – 5 / 20
+PRE-TRAINING OBJECTIVE
+Source: Raffel et al., 2020
+1 Mark spans in input sequence for corruptions
+2 Replace tokens with sentinel tokens
+3 Predict sentinel tokens and replaced tokens
+© Using the Transformer – 6 / 20
+PRE-TRAINING OBJECTIVES
+Authors experimented with different objectives
+Most of them rely in some way on MLM
+Source: Raffel et al., 2020
+© Using the Transformer – 7 / 20
+PRE-TRAINING OBJECTIVES
+Source: Raffel et al., 2020
+© Using the Transformer – 8 / 20
+THE COLOSSAL CLEAN CRAWLED CORPUS (C4)
+Effort to measure the effect of quality, characteristics & size of the
+pre-training resources
+Common Crawl as basis, careful cleaning and filtering for English
+language
+Orders of magnitude larger (750GB) compared to commonly used
+corpora
+© Using the Transformer – 9 / 20
+THE COLOSSAL CLEAN CRAWLED CORPUS (C4)
+Experiments (with respect to C4)
+Source: Raffel et al., 2020
+© Using the Transformer – 10 / 20
+T5 - EXHAUSTIVE EXPERIMENTS
+Performed experiments with respect to ..
+.. architecture, size & objective
+! enc, dec, enc-dec
+! Between 60M and 11B parameters
+.. details of the Denoising objective (which was found to work best)
+.. fine-tuning methods
+! Adapter layers
+! Gradual Unfreezing (cf. ULMFiT)
+.. Multi-task learning strategies
+! Examples-proportional mixing
+! Temperature-scaled mixing
+© Using the Transformer – 11 / 20
+BENCHMARK RESULTS
+Source: Raffel et al., 2020
+© Using the Transformer – 12 / 20
+BENCHMARK RESULTS
+Source: Raffel et al., 2020
+© Using the Transformer – 13 / 20
+BENCHMARK RESULTS
+Source: Raffel et al., 2020
+© Using the Transformer – 14 / 20
+T5 - EXHAUSTIVE EXPERIMENTS
+Conclusions
+Encoder-decoder architecture works best in this "text-to-text"
+setting
+More data, larger models & ensembling all boost the performance
+Larger models trained for fewer steps better than smaller
+models on more data
+Ensembling: Using same base pre-trained models worse than
+complete separate model ensembles
+Different denoising objectives work similarly well
+Updating all model parameters during fine-tuning works best (but
+expensive)
+© Using the Transformer – 15 / 20
+DIFFERENT T5 VERSIONS
+Similar to BERT T5 has different versions, which all have a different
+parameter count Raffel et al., 2020
+Model Parameters nlayers dmodel dFFN dqkv nheads
+small 60M 6 512 2048 64 8
+base 220M 12 768 3072 64 12
+large 770M 24 1024 4096 64 16
+3B 3B 24 1024 16384 128 32
+11B 11B 24 1024 65536 128 128
+For T5 small, base and large we have the following parameter
+count per encoder/decoder layer:
+NEncoder = 12 · d2
+model
+NDecoder = 16 · d2
+model
+For T5 3B and 11B NEncoder and NDecoder are different!
+© Using the Transformer – 16 / 20
+APPROXIMATE PARAMETER COUNT (1)
+The general formula is:
+NTotal = nlayers · (NEncoder + NDecoder) + NEmbedding
+Let V = 32000 be the size of the vocabulary, we then have:
+NEmbedding = 32000 ⇥ dmodel
+T5 small:
+Nsmall = 6 · (12 · 5122 + 16 · 5122) + 32000 ⇥ 512 = 60, 424, 192
+T5 base:
+Nbase = 12 ·(12 · 7682 +16 · 7682) +32000⇥768 = 222, 756, 864
+T5 large:
+Nlarge = 24·(12·10242+16·10242)+32000⇥1024 = 737, 411, 072
+© Using the Transformer – 17 / 20
+REVISITING: MHA AND FFN (1)
+In the transformer chapter we derived the FFN parameter count to
+be 8 · dmodel
+We also derived the MHA parameter count to be 4 · dmodel2
+But this is only the case if we choose dFFN = 4 · dmodel and
+dqkv = dmodel
+nheads , with dFFN being the hidden dimension of the FFN
+and dqkv being the embedding dimension of each head in MHA
+For the two bigger model variants we have the following relations:
+T5 3B: dFFN = 16 · dmodel and dqkv 6= dmodel
+nheads
+T5 11B: dFFN = 64 · dmodel and dqkv 6= dmodel
+nheads
+Thats why we can’t use the same formulas as for the three
+previous variants
+© Using the Transformer – 18 / 20
+REVISITING: MHA AND FFN (2)
+In MHA nheads · dqkv is no longer dmodel:
+Nattention = nheads · dqkv ⇥ dmodel + (dmodel ⇥ dqkv ) ⇥ nheads · 3
+= 4 · nheads · dqkv ⇥ dmodel; instead of: 4 · d2
+model
+For the FFN dFFN is no longer 4 · dmodel:
+NFFN = dmodel ⇥ dFFN + dFFN ⇥ dmodel
+= 2 · dmodel ⇥ dFFN ; instead of: 8 · d2
+model
+For the Encoder and Decoder that means:
+NEncoder = 4 · nheads · dqkv ⇥ dmodel + 2 · dmodel ⇥ dFFN
+NDecoder = 2 · 4 · nheads · dqkv ⇥ dmodel + 2 · dmodel ⇥ dFFN
+© Using the Transformer – 19 / 20
+APPROXIMATE PARAMETER COUNT (2)
+The general formula is still:
+NTotal = nlayers · (NEncoder + NDecoder) + NEmbedding
+T5 3B:
+N3B = 24 · ([4 · 32 · 128 ⇥ 1024 + 2 · 1024 ⇥ 16384]
++ [2 · 4 · 32 · 128 ⇥ 1024 + 2 · 1024 ⇥ 16384]) + 32000 · 1024
+= 2, 851, 340, 288 ⇡ 3B
+T5 11B:
+N11B = 24 · ([4 · 128 · 128 ⇥ 1024 + 2 · 1024 ⇥ 65536]
++ [2 · 4 · 128 · 128 ⇥ 1024 + 2 · 1024 ⇥ 65536]) + 32000 · 1024
+= 11, 307, 057, 152 ⇡ 11B
+© Using the Transformer – 20 / 20
+Useful resources
+• The annotated Transformer by Sasha Rush
+• The illustrated Transformer by Jay Allamar
+• The illustrated BERT by Jay Allamar
+38 | Dr. Martin Tutek
+License and credits
+Licensed under Creative Commons
+Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+Credits
+Martin Tutek
+Content from ACL Anthology papers licensed under CC-BY https://www.aclweb.org/anthology
+39 | Dr. Martin Tutek

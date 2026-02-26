@@ -1,0 +1,381 @@
+Natural Language Processing
+Introduction
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+2
+Goal of the Course
+▪ Get a big picture understanding of human
+languages and the difficulties in understanding
+and producing them via computers
+▪ Understand key concepts used in
+modern NLP 2025:
+transformers, encoder-decoder models,
+pretraining, post-training (RLHF, SFT), efficient
+adaptation, model interpretability, agents, etc
+-> An ability to build systems for some major
+NLP problems
+▪ Gain insight into open research challenges
+ in NLP:
+discourse, reasoning, machine translation,
+question answering, argumentation…
+
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+3
+● Understand the scope of the course
+● Get an impression of the workload
+● Answers to all open questions
+● Understand what NLP is
+● What’s the relation to “AI”, “LLMs”, “GPT”...
+● First look into processing text
+Today’s goals
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+4
+Resources
+https://web.stanford.edu/~jurafsky/slpdraft/
+https://github.com/jacobeisenstein/gt-nlp-clas
+s/blob/master/notes/eisenstein-nlp-notes.pdf
+https://transformersbook.com/
+https://www.youtube.com/playlist?list=PLoRO
+Mvodv4rMFqRtEuo6SGjY4XbRIVRd4
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+5
+Content Overview
+▪ 30.10. Intro, types of NLP tasks, preprocessing
+▪ 6.11. Word vectors, embeddings
+▪ 13.11. Neural nets - RNNs, attention, ELMo
+▪ 20.11. Transformer overall, BERT
+▪ 27.11. BERT continued (specifics), BPE
+▪ 4.12. Bertology, GPT2, T5
+▪ 11.12. LLM Evaluation
+▪ 18.12. Decoding strategies
+▪ 8.1. from "Transformers" to "LLMs",
+instruction tuning, reasoning, alignment
+▪ 15.1. Multilingual/-modal LLMs, agents
+▪ 22.1. Ongoing research topics
+▪ 29.1. Last lecture - repetition for the exam
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+6
+Lectures: Thursday 10:15 – 11:45
+(B-IT-Max 0.109) (Zoom Link)
+Exercises: Wednesday
+- Group 1:
+14:15 - 15:45
+(B-IT-Max 0.109) (Zoom Link)
+ - Group 2:
+16:15 - 17:45
+(B-IT-Max 0.109) (Zoom Link)
+eCampus Course
+Orga
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+7
+Who we are - Lecturers
+Prof. Dr. Lucie Flek
+Head of CAISA Lab
+flek@bit.uni-bonn.de
+David Kaczer
+Course Coordinator
+dkaczer@uni-bonn.de
+Shangrui Nie
+Course Assistant
+Frederik Labonte
+Course Assistant
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+8
+Exploring the boundaries of new
+language technologies (LLMs), including:
+● robustness to data problems so that
+we can learn more efficiently and reliably,
+better serving underrepresented groups
+● incorporating factual knowledge and
+advanced reasoning abilities, reducing
+generative hallucination issues
+● enabling more advanced personalization and
+perspective taking to produce empathetic and
+safe responses in social scenarios
+● analyzing and improving alignment of the
+LLMs with the human norms and values
+Who we are - Research Group
+https://www.b-it-center.de/caisa/team
+https://lamarr-institute.org/research/
+natural-language-processing/
+https://caisa-lab.github.io/
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+9
+Working with us - Master Theses
+https://www.b-it-center.de/caisa/theses
+https://caisa-lab.github.io/theses/ (howTo)
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+10
+Studienleistung - Exercises:
+You need to achieve at least 50% of
+the credits to be allowed to take the
+exam.
+Final Grade:
+Exam (60%) - A written exam
+containing both lecture and exercise
+topics, ½ theory, ½ algo.
+NLP Project (40%) - addressing a
+real-world NLP research challenge
+https://semeval.github.io/
+SemEval2025/tasks
+Expectations
+1st Exam: 04.02.2025 - 15:00
+2nd Exam: 18.03.2025 - 13:00
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+11 Projects - some possible options
+https://semeval.github.io/SemEval2026/tasks
+So what exactly is NLP?
+Methods to process, understand & generate natural language
+So what exactly is NLP?
+Methods to process, understand & generate natural language
+NLP Applications
+Processing natural language?
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+16
+Computers “ see ” text in English the
+same way you have seen the previous
+text!
+• People, in contrast to computers,
+have no trouble understanding
+language
+– Common sense knowledge
+– Reasoning capacity
+– Experience
+For computers, this is extremely hard!
+Processing natural language?
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+17
+I saw a woman with a telescope wrapped in paper
+Language is ambiguous
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+18
+I saw her duck
+Language is ambiguous
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+19
+…at many levels
+Language is ambiguous
+•Word senses: bank
+•Part of speech: chair
+•Syntactic structure: I saw a woman with a telescope
+•Quantifier scope: Every child loves some movie
+•Reference: John dropped the goblet onto the glass table and it broke.
+•Discourse: The meeting is cancelled. He isn’t coming to the office today.
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+20 Many levels of language
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+21 Language keeps on changing
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+22 Language keeps on changing
+Math teachers protest against the use of ___
+What word comes next?
+ChatGPT p=0.65
+PowerPoint p=0.23
+calculators p=0.12
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+23 Language keeps on changing
+Math teachers protest against the use of ___
+What word comes next?
+ChatGPT p=0.65
+PowerPoint p=0.23
+calculators p=0.12
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+24 Language keeps on changing
+https://github.com/dlatk/happierfuntokenizing
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+25 Language has a lot of freedom
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+26 Language requires common sense
+How far are we in NLP?
+Expectations vs reality
+News 2020: News 2023:
+(August 11, 2023)
+(March 30, 2023)
+(August 11, 2023)
+(August 11, 2023) (March 30, 2023)
+(March 30, 2023) (August 11, 2023)
+Text preprocessing
+Segmentation, tokenization…
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 60
+• Word tokens: 9
+• Word types: 7 I took a pen and I wrote a message.
+Word tokens and word types
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 61
+Europarlament speeches
+• Word tokens: 24 million
+• Word types: 93638
+Most frequent word types in Europarl data:
+Word tokens and word types
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 62
+Counting words
+• Logarithmic distribution (Zipf law)
+• Many words very rare
+• Few words very frequent
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 63
+Counting words
+• Logarithmic distribution (Zipf law)
+• Many words very rare
+• Few words very frequent
+• Number differs between
+languages, but the shape is similar
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 64
+Counting words
+• Logarithmic distribution (Zipf law)
+• Many words very rare
+• Few words very frequent
+• Numbers differ a bit between
+languages, but the shape is similar
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 65
+Consequences of Zipf law
+• Regardless of how large our
+data is, there will be a lot of
+infrequent
+(and zero-frequency) words
+• This means we need to find good
+ways to estimate probabilities for
+things we have rarely or never
+seen during training a machine
+learning model
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 66
+Tokenization
+• The process of splitting sentences
+to tokens (word-like segments) ”Good muffins cost $3.99 in New York.
+ Please buy me two of them.” 
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 67
+Tokenization
+• “Can’t we just use text.split()?”
+”Good muffins cost $3.99 in New York.
+ Please buy me two of them.” 
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 68
+Tokenization
+• “Can’t we just use text.split()?”
+• Is “.” a token?
+• Is “$3.88” one token?
+• Is “New York” one token?
+• Real data contain noise: HTML code, URL
+links, misspellings, punctuation!!!, smileys…
+`\_(`-`)_/`
+• Tokenizers usually regex-based or machinelearned
+”Good muffins cost $3.99 in New York.
+ Please buy me two of them.” 
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 69
+Social Media Tokenization
+• If you work with social media, you
+may need special tools –
+sentences typically don’t have a
+full stop at the end, and words
+often have weird characters (# , @
+…) included, that you may want to
+keep together with the word
+• One example of such special
+tokenization treatment for Twitter :
+• http://sentiment.christopherpotts.net/codedata/happyfuntokenizing.py
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 70
+Stemming and Lemmatization
+• Many languages have some
+inflectional and derivational
+morphology, where similar words
+have similar forms
+• This is even more of a problem in
+German than in English
+• Now think of Turkish, Finnish,
+Icelandic, Hungarian…
+• Stemming and lemmatization are
+methods to reduce this word
+variety to a single base form
+organizes, organized, organizing… 
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 71
+Stemming
+• Heuristic process for chopping off
+the inflected suffixes of a word
+• Lower precision, higher recall
+• Sequence of rules for removing
+suffixes from words,
+• E.g. Porter Stemmer
+organizes, organized, organizing… →organ
+programs, programmer, programming… →program 
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 72
+Lemmatization
+• More linguistically accurate, but
+slower to implement & use
+• Uses morphological analysis to
+return the dictionary form of a
+word (the entry in a dictionary,
+under which you would find all
+forms)
+• E.g. Stanford Lemmatizer
+organizes, organized, organizing… → organize
+corpora → corpus
+better → good
+rocks → rock 
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 73
+Sentence Splitting
+• What about sentence boundaries?
+• Is it enough to split at
+punctuation?
+”Good muffins cost $3.99 in New York.
+ Please buy me two of them.” 
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 74
+Sentence Splitting
+• What about sentence boundaries?
+• Is it enough to split at
+punctuation?
+”Good muffins cost $3.99 in New York.
+ Please buy me two of them.” 
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 75
+Sentence Splitting
+• What about sentence boundaries?
+• Is it enough to split at
+punctuation?
+”Good muffins cost $3.99 in New York.
+ Please buy me two of them.” 
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 76
+Sentence Splitting
+• Sentence segmentation tools can
+have various levels of complexity
+(and speed), for example in SpaCy
+three options:
+• https://spacy.io/api/sentencerecognizer
+• https://spacy.io/api/sentencizer
+• https://spacy.io/usage/linguistic-features#sbd
+”Good muffins cost $3.99 in New York.
+ Please buy me two of them.” 
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 77
+More about it in the exercise class!
+Why Python?
+• Simple syntax
+• Easy to debug
+• Easy to structure
+• Powerful string manipulation
+functions
+Summary
+NLP lies at the intersection of
+computational linguistics and artificial
+intelligence.
+
+Automated language understanding is hard
+due to the many levels of ambiguity.
+Choices of preprocessing – tokenization,
+stemming, lemmatization, sentence splitting
+etc. – can play a notable role in the NLP
+system end performance.

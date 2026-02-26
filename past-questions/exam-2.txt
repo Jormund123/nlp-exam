@@ -1,0 +1,227 @@
+Exercise 1:
+●
+●
+Word tokens: 9
+Word types: 6
+Exercise 2:
+●
+●
+TF-IDF Calculations:
+○
+Pen: tf = log(1+1), idf = log(5/1), tfidf = log 2 * log 5 = 2.3219
+○
+score.
+Is: tf = log(2+1), idf = log(5/5), tfidf = log 3 * log 1 = 0
+Interpretation: 'Dog' is more informative for the document as it has a higher TF-IDF
+Exercise 3:
+●
+●
+Cosine Similarity Calculations:
+○
+cos(it, is) = 0.709
+○
+cos(it, puppy) = 0.5
+Interpretation: 'It' is more similar to 'is' than to 'puppy'
+.
+Exercise 4:
+●
+HMM Probability Calculation:
+○
+P(1 2 3, cold cold hot) = 0.2 * 0.5 * 0.5 * 0.5 * 0.4 * 0.4 = 0.004
+Exercise 5:
+●
+Exercise 6:
+Viterbi Probability Calculation: Calculating the probability of 'will' being a noun.
+●
+Best POS Tagging Path:
+○
+Most likely sequence: →N→M→N→V→
+○
+Probability: 0.00025720164
+Other Exercises:
+●
+●
+●
+●
+●
+Naive Bayes probability estimates
+Accuracy, Precision, Recall, F-Score calculations
+Adding/subtracting word embeddings
+N-gram probability estimation
+ROUGE score calculation
+Lecture Questions:
+●
+●
+Stemming vs. Lemmatization: Stemming chops words, lemmatization uses
+dictionary lookup.
+Lemma of 'taught': Teach
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+Supervised vs. Unsupervised Learning: Supervised uses labeled data,
+unsupervised finds patterns in unlabeled data.
+Bag of Words Vector Length: The total number of unique words in the dataset.
+Naive Bayes Assumptions: Words in a document are conditionally independent.
+Naive Bayes Classifier Type: Generative.
+Comparison of Classification Algorithms: E.g., SVM vs. Decision Trees.
+Generative vs. Discriminative Classifiers: Generative models estimate P(X|Y),
+discriminative estimate P(Y|X).
+Linear Separability: Data points A, B, C, D are not linearly separable.
+Non-linearly Separable Classifiers: Neural Networks, SVM with kernel trick.
+RNN Variants & Applications: Many-to-One for sentiment analysis.
+Training RNNs: Backpropagation Through Time (BPTT), vanishing gradients.
+Mitigating Vanishing Gradients: Using LSTMs/GRUs.
+Convolutional Networks: Used for image processing.
+Cross-Validation: Splitting data for training/testing.
+Development Set Purpose: Fine-tuning hyperparameters.
+WordNet Synset: A set of synonyms.
+Word Similarity in WordNet: Path similarity, cosine similarity.
+Meronymy: Part-whole relationships.
+Word Embeddings: Vector representation of words.
+Measuring Embedding Similarity: Cosine similarity.
+Language Modeling: Predicting the next word.
+Markov Assumption: The probability of a state depends only on the previous state.
+Hidden Markov Models: Hidden states influence observations.
+Perplexity: A measure of uncertainty in a language model; lower is better.
+Handling Zero Probability in N-grams: Smoothing techniques.
+B-I-O Notation: Used in Named Entity Recognition.
+CRFs vs. HMMs: CRFs consider the entire sequence; better for NER.
+Constituency vs. Dependency Grammar: Constituency groups words, dependency
+links relationships.
+Who was in pajamas?: Ambiguous phrase.
+Context-Free Grammar: Rules where the left-hand side is a single non-terminal.
+Chomsky Normal Form: Only binary rules and terminal rules.
+CKY Algorithm: Used for parsing, returns multiple solutions.
+Extractive vs. Abstractive Summarization: Extractive picks key sentences,
+abstractive generates new text.
+ROUGE Score: Measures similarity between generated and reference summaries.
+Claude.ai
+Exercise 1: Word tokens and types
+Text: "This is a dog and this is a pen"
+- Tokens: 9 (each word counted separately)
+- Types: 6 (unique words: this, is, a, dog, and, pen)
+Exercise 2: TF-IDF Calculation
+For document "This is a dog and this is a pen":
+- pen: tf = log(1+1) = log(2), idf = log(5/1) = log(5)
+TF-IDF = log(2) * log(5) = 2.3219
+- is: tf = log(2+1) = log(3), idf = log(5/5) = log(1) = 0
+TF-IDF = log(3) * 0 = 0
+Interpretation: "pen" is more informative as it appears in fewer documents.
+Exercise 3: Cosine Similarity
+Given vectors:
+it = (1,1,1,0,1)
+is = (1,1,1,2,1)
+puppy = (1,0,0,0,0)
+cos(it, is) = (1×1 + 1×1 + 1×1 + 0×2 + 1×1) / (√4 × √8) = 4/(2×2.82) = 0.709
+cos(it, puppy) = (1×1 + 1×0 + 1×0 + 0×0 + 1×0) / (√4 × √1) = 1/(2×1) = 0.5
+"it" is more similar to "is" than to "puppy" based on their usage patterns.
+Exercise 4: HMM Probability
+P(1,2,3,cold-cold-hot) =
+P(cold|start) × P(cold|cold) × P(hot|cold) × P(1|cold) × P(2|cold) × P(3|hot)
+= 0.2 × 0.5 × 0.5 × 0.5 × 0.4 × 0.4 = 0.004
+Exercise 6: POS Tagging Path Probability
+Two paths:
+1.
+<S>→N→M→N→N→<E> = 0.00000846754
+2.
+<S>→N→M→N→V→<E> = 0.00025720164
+Second path (ending with verb) has higher probability, so it's the best path.
+For theory questions, I'll provide concise answers:
+1. Stemming vs Lemmatization
+- Stemming: Rule-based suffix removal
+- Lemmatization: Dictionary-based, returns valid word form
+2. Lemma of "taught" = "teach"
+3. Supervised vs Unsupervised
+- Supervised: Uses labeled data
+- Unsupervised: No labels, finds patterns
+4. Bag of words vector length = Size of vocabulary
+5. Naive Bayes assumptions:
+- Word order doesn't matter
+- Words are conditionally independent
+- Position doesn't affect class
+Here are the remaining theory question answers:
+6. Naive Bayes: Generative classifier
+7. Classifier comparison (SVM vs NB):
+- SVM: Better accuracy, handles non-linearity, more computational cost
+- NB: Faster, simpler, works well with small datasets
+8. Linear separability: No, given points aren't linearly separable
+9. Non-linear classifiers:
+- Kernel SVM
+- Neural Networks
+- Decision Trees
+- KNN
+10. RNN variants: Many-to-one for sentiment analysis, text classification
+11. RNN training: Backpropagation Through Time (BPTT)
+Challenges: Vanishing/exploding gradients
+12. Mitigating vanishing gradients:
+- LSTM/GRU
+- Residual connections
+- Gradient clipping
+13. CNN uses: Image processing, text classification, pattern recognition in spatial data
+14. Cross-validation: Technique to assess model performance by splitting data into multiple
+train/test sets
+15. Development set: For hyperparameter tuning and model selection
+16. WordNet synset: Set of cognitive synonyms representing same concept
+17. WordNet similarity methods:
+- Path similarity
+- Wu-Palmer similarity
+- Leacock-Chodorow similarity
+18. Meronymy: Part-whole relationships between concepts
+19. Word embeddings: Dense vector representations of words capturing semantic
+relationships
+20. Word embedding similarity measure: Cosine similarity
+21. Language modeling: Predicting probability of word sequences
+22. Markov assumption: Future state depends only on current state
+23. Hidden Markov Models: States are hidden/unobservable, only emissions visible
+24. Perplexity: Measure of model prediction quality. Lower is better
+25. Zero probability n-grams solutions:
+- Smoothing
+- Backoff
+- Interpolation
+26. B-I-O notation: Beginning-Inside-Outside tagging for sequence labeling
+27. CRFs vs HMMs:
+- CRFs: Discriminative, flexible features
+- HMMs: Generative, stricter assumptions
+Prefer CRFs for NER
+28. Grammar types:
+- Constituency: Nested phrases
+- Dependency: Direct word relationships
+29. Context-free grammar: Productions of form A → β
+30. Chomsky Normal Form:
+- A → BC (two non-terminals)
+- A → a (single terminal)
+31. CKY algorithm: Parsing with CFGs in CNF, finds all possible parse trees
+32. Summarization:
+- Extractive: Selects existing sentences
+- Abstractive: Generates new text
+33. ROUGE: Evaluation metric comparing system summaries against references

@@ -1,0 +1,1080 @@
+Lecture 3:
+Recurrent NNs, ELMo
+Natural Language Processing
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+5
+Content Overview
+▪ 30.10. Intro, types of NLP tasks, preprocessing
+▪ 6.11. Word vectors, embeddings
+▪ 13.11. Neural nets - RNNs, attention, ELMo
+▪ 20.11. Transformer overall, BERT
+▪ 27.11. BERT continued (specifics), BPE
+▪ 4.12. Bertology, GPT2, T5
+▪ 11.12. LLM Evaluation
+▪ 18.12. Decoding strategies
+▪ 8.1. from "Transformers" to "LLMs",
+instruction tuning, reasoning, alignment
+▪ 15.1. Multilingual/-modal LLMs, agents
+▪ 22.1. Ongoing research topics
+▪ 29.1. Last lecture - repetition for the exam
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+3
+● Word vectors, word embeddings
+● Word2vec and its variants
+● Dealing with some limitations - FastText
+▪ Representing unknown words
+Some limitations still remain
+▪ multiple senses, context-dependent meaning…
+Recap from last time
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+4
+Words as vectors: sparse to dense, cosine simil.
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+5 Word2vec training
+- turning the internet to a supervised
+classification task with a DNN
+- secret key: dot product
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+6
+● Leftover from Lecture 2 - intro to BPE
+● Language Modeling as a task
+● Neural LMs
+● Why RNNs are great as neural LMs
+● ELMo as a groundbreaking neural LM in 2017
+● Limitations of RNNs, even LSTMs
+● Introduction to attention (to be continued)
+Today’s goals
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+7
+Context-aware Embeddings
+Data]Driven$SegmentaMon$
+• Most$popular$methods:$
+– Byte$pair$encoding$(BPE)$
+– SentencePiece’s$unigram$LM$
+40$
+Data]Driven$SegmentaMon$
+• Most$popular$methods:$
+– Byte$pair$encoding$(BPE)$
+– SentencePiece’s$unigram$LM$
+• these$are$easy$and$fast$to$use$&$work$well$
+• they$permit$unbounded$vocabularies$with$a$
+relaMvely$small$number$of$parameters$
+41$
+Byte$Pair$Encoding$(BPE)$
+(Gage,$1994)$
+• simple$data$compression$technique$
+• iteraMvely$replaces$most$frequent$pair$of$
+bytes$in$a$sequence$with$a$single,$unused$byte$
+• Sennrich$et$al.$(2016)$adapted$BPE$for$
+characters$and$character$sequences$
+42$
+Byte$Pair$Encoding$(BPE)$
+• merge:$a$rule$that$combines$two$consecuMve$
+units$into$a$single$unit$
+• iniMally,$units$are$characters$
+• aber$merges,$units$become$character$sequences$
+• greedy$algorithm:$
+– merge$two$units$with$the$largest$unit$bigram$count,$
+produce$merged$unit$
+– replace$all$instances$of$that$2]unit$sequence$with$the$
+merged$unit,$recompute$counts$
+43$
+Byte$Pair$Encoding$(BPE)$
+• Sennrich$et$al.$use$BPE$based$on$word$counts$
+from$a$corpus$
+– sentences$are$not$used;$all$that’s$needed$are$
+word$types$and$their$counts$
+– special$treatment$for$end]of]word$symbol$</w>
+(an$unseen$iniMal$step$merges$final$character$in$
+each$word$with$</w>)$
+– when$segmenMng$new$data,$segments$words$
+individually$(does$not$use$context)$
+44$
+Corpus:$$$$$$$$$$$$$$$$$$$$$$$$$Merges:$
+low
+low
+lower
+lowest
+high
+high
+higher
+45$
+Sennrich$et$al.$(2016):$Neural%Machine%Transla/on%of%Rare%
+Words%with%Subword%Units
+Corpus:$$$$$$$$$$$$$$$$$$$$$$$$$Merges:$
+low</w>
+low</w>
+lower</w>
+lowest</w>
+high</w>
+high</w>
+higher</w>
+46$
+actually$the$corpus$
+looks$like$this$
+Sennrich$et$al.$(2016):$Neural%Machine%Transla/on%of%Rare%
+Words%with%Subword%Units
+Corpus:$$$$$$$$$$$$$$$$$$$$$$$$$Merges:$
+low</w>
+low</w>
+lower</w>
+lowest</w>
+high</w>
+high</w>
+higher</w>
+47$
+w </w> (2)
+r </w> (2)
+h </w> (2)
+t </w> (1)
+the$first$thing$we$do$is$
+merge$word]ending$
+characters$with$</w>
+Sennrich$et$al.$(2016):$Neural%Machine%Transla/on%of%Rare%
+Words%with%Subword%Units
+Corpus:$$$$$$$$$$$$$$SegmentaMon:$$$$$$$$$$$Merges:$
+low</w>
+low</w>
+lower</w>
+lowest</w>
+high</w>
+high</w>
+higher</w>
+48$
+w </w> (2)
+r </w> (2)
+h </w> (2)
+t </w> (1)
+Sennrich$et$al.$(2016):$Neural%Machine%Transla/on%of%Rare%
+Words%with%Subword%Units
+given$this$set$of$merges,$let’s$
+segment$the$corpus!
+Corpus:$$$$$$$$$$$$$$SegmentaMon:$$$$$$$$$$$Merges:$
+low</w>
+low</w>
+lower</w>
+lowest</w>
+high</w>
+high</w>
+higher</w>
+49$
+w </w> (2)
+r </w> (2)
+h </w> (2)
+t </w> (1)
+l o w</w>
+l o w</w>
+l o w e r</w>
+l o w e s t</w>
+h i g h</w>
+h i g h</w>
+h i g h e r</w>
+Sennrich$et$al.$(2016):$Neural%Machine%Transla/on%of%Rare%
+Words%with%Subword%Units
+Corpus:$$$$$$$$$$$$$$SegmentaMon:$$$$$$$$$$$Merges:$
+low</w>
+low</w>
+lower</w>
+lowest</w>
+high</w>
+high</w>
+higher</w>
+50$
+w </w> (2)
+r </w> (2)
+h </w> (2)
+t </w> (1)
+l o w</w>
+l o w</w>
+l o w e r</w>
+l o w e s t</w>
+h i g h</w>
+h i g h</w>
+h i g h e r</w>
+Sennrich$et$al.$(2016):$Neural%Machine%Transla/on%of%Rare%
+Words%with%Subword%Units
+looking$at$the$segmented$corpus$shows$
+us$what$merge$will$occur$next$
+Corpus:$$$$$$$$$$$$$$SegmentaMon:$$$$$$$$$$$Merges:$
+low</w>
+low</w>
+lower</w>
+lowest</w>
+high</w>
+high</w>
+higher</w>
+51$
+w </w> (2)
+r </w> (2)
+h </w> (2)
+t </w> (1)
+l o w</w>
+l o w</w>
+l o w e r</w>
+l o w e s t</w>
+h i g h</w>
+h i g h</w>
+h i g h e r</w>
+Sennrich$et$al.$(2016):$Neural%Machine%Transla/on%of%Rare%
+Words%with%Subword%Units
+what$is$the$next$merge?$
+(what$unit$bigram$appears$most$oben?)$
+Corpus:$$$$$$$$$$$$$$SegmentaMon:$$$$$$$$$$$Merges:$
+low</w>
+low</w>
+lower</w>
+lowest</w>
+high</w>
+high</w>
+higher</w>
+52$
+w </w> (2)
+r </w> (2)
+h </w> (2)
+t </w> (1)
+l o (4)
+l o w</w>
+l o w</w>
+l o w e r</w>
+l o w e s t</w>
+h i g h</w>
+h i g h</w>
+h i g h e r</w>
+Sennrich$et$al.$(2016):$Neural%Machine%Transla/on%of%Rare%
+Words%with%Subword%Units
+given$this$new$set$of$merges,$
+let’s$re]segment$the$corpus!
+Corpus:$$$$$$$$$$$$$$SegmentaMon:$$$$$$$$$$$Merges:$
+low</w>
+low</w>
+lower</w>
+lowest</w>
+high</w>
+high</w>
+higher</w>
+53$
+w </w> (2)
+r </w> (2)
+h </w> (2)
+t </w> (1)
+l o (4)
+lo w</w>
+lo w</w>
+lo w e r</w>
+lo w e s t</w>
+h i g h</w>
+h i g h</w>
+h i g h e r</w>
+Sennrich$et$al.$(2016):$Neural%Machine%Transla/on%of%Rare%
+Words%with%Subword%Units
+note:$we$will$always$
+“back$off”$to$the$
+complete$segmentaMon$
+Corpus:$$$$$$$$$$$$$$SegmentaMon:$$$$$$$$$$$Merges:$
+low</w>
+low</w>
+lower</w>
+lowest</w>
+high</w>
+high</w>
+higher</w>
+54$
+w </w> (2)
+r </w> (2)
+h </w> (2)
+t </w> (1)
+l o (4)
+lo w</w>
+lo w</w>
+lo w e r</w>
+lo w e s t</w>
+h i g h</w>
+h i g h</w>
+h i g h e r</w>
+Sennrich$et$al.$(2016):$Neural%Machine%Transla/on%of%Rare%
+Words%with%Subword%Units
+what$is$the$next$merge?$
+(what$unit$bigram$appears$most$oben?)$
+Corpus:$$$$$$$$$$$$$$SegmentaMon:$$$$$$$$$$$Merges:$
+low</w>
+low</w>
+lower</w>
+lowest</w>
+high</w>
+high</w>
+higher</w>
+55$
+w </w> (2)
+r </w> (2)
+h </w> (2)
+t </w> (1)
+l o (4)
+i g (3)
+lo w</w>
+lo w</w>
+lo w e r</w>
+lo w e s t</w>
+h i g h</w>
+h i g h</w>
+h i g h e r</w> 
+Corpus:$$$$$$$$$$$$$$SegmentaMon:$$$$$$$$$$$Merges:$
+low</w>
+low</w>
+lower</w>
+lowest</w>
+high</w>
+high</w>
+higher</w>
+56$
+w </w> (2)
+r </w> (2)
+h </w> (2)
+t </w> (1)
+l o (4)
+i g (3)
+lo w</w>
+lo w</w>
+lo w e r</w>
+lo w e s t</w>
+h ig h</w>
+h ig h</w>
+h ig h e r</w> 
+Corpus:$$$$$$$$$$$$$$SegmentaMon:$$$$$$$$$$$Merges:$
+low</w>
+low</w>
+lower</w>
+lowest</w>
+high</w>
+high</w>
+higher</w>
+57$
+w </w> (2)
+r </w> (2)
+h </w> (2)
+t </w> (1)
+l o (4)
+i g (3)
+h ig (3)
+lo w</w>
+lo w</w>
+lo w e r</w>
+lo w e s t</w>
+h ig h</w>
+h ig h</w>
+h ig h e r</w> 
+Corpus:$$$$$$$$$$$$$$SegmentaMon:$$$$$$$$$$$Merges:$
+low</w>
+low</w>
+lower</w>
+lowest</w>
+high</w>
+high</w>
+higher</w>
+58$
+w </w> (2)
+r </w> (2)
+h </w> (2)
+t </w> (1)
+l o (4)
+i g (3)
+h ig (3)
+lo w</w>
+lo w</w>
+lo w e r</w>
+lo w e s t</w>
+hig h</w>
+hig h</w>
+hig h e r</w> 
+Corpus:$$$$$$$$$$$$$$SegmentaMon:$$$$$$$$$$$Merges:$
+low</w>
+low</w>
+lower</w>
+lowest</w>
+high</w>
+high</w>
+higher</w>
+59$
+w </w> (2)
+r </w> (2)
+h </w> (2)
+t </w> (1)
+l o (4)
+i g (3)
+h ig (3)
+w e (2)
+lo we (2)
+lo w</w>(2)
+hig h</w>(2)
+low</w>
+low</w>
+lowe r</w>
+lowe s t</w>
+high</w>
+high</w>
+hig h e r</w>
+we’d$like$to$merge$e$and$r</w>,$
+but$we$merged$w$and$e$already,$so$
+that$messed$us$up$
+New$Corpus:$$$$$Merges$for$New$Corpus:$
+low (2x)
+lower
+lowest
+high (2x)
+higher
+small
+smaller
+smallest
+60$
+l o
+s m
+sm a
+sma l
+i g
+h ig
+e r</w>
+smal l
+s t</w>
+lo w</w>
+lo w
+hig h</w>
+e st</w> 
+Merges:$
+61$
+l o
+s m
+sm a
+sma l
+i g
+h ig
+e r</w>
+smal l
+s t</w>
+lo w</w>
+lo w
+hig h</w>
+e st</w>
+low ! low
+lower ! low er
+lowest ! low est
+high ! high
+higher ! hig h er
+highest ! hig h est
+small ! smal l
+smaller ! small er
+smallest ! small est
+ApplicaMon:$
+• we$can$limit$the$vocabulary$size$of$the$
+segmented$data$by$limiMng$the$number$of$
+merges$
+• this$can$be$very$helpful$for$handling$an$open$
+vocabulary$of$words$while$reducing$
+computaMon$(e.g.,$when$using$a$sobmax$over$
+the$vocabulary)$
+62$
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+9
+Language Modeling
+Background
+• Language Model?
+• Predict what word comes next
+Language models are everywhere
+Sentiment
+Question
+Answering
+Summarizatio
+n
+Coreference
+Resolution
+Language models are everywhere
+• Popular GLUE NLP tasks
+• Paraphrase detection (MRPC: Microsoft Research Paraphrase Corpus)
+• Natural language inference
+• Named entity recognition
+• Shallow syntax
+• Word sense disambiguation
+• Textual entailment
+• The Corpus of linguistic acceptability
+General Language Understanding Evaluation
+https://gluebenchmark.com/leaderboard
+GLUE Tasks
+https://gluebenchmark.com/leaderboard
+GLUE Architecture
+LSTMs,
+RNNs
+Word2Vec
+GloVe
+ELMo
+Transformers (BERT,
+GPT-2, etc,.)
+Statistical Language Models
+•The goal of statistical language modelling is to calculate the
+probability distribution over sequence of words.
+?
+Statistical Language Models
+•The goal of statistical language modelling is to calculate the
+probability distribution over sequence of words.
+•Unigram model
+•N-gram model
+Neural Language
+Models
+• Word2Vec
+• Learns distributed representations of words.
+• Continuous bag-of-words (CBOW): Predicts current word from a
+window of surrounding context words.
+• Continuous skip-gram: Uses current word to predict surrounding
+window of context words.
+• Similar models such as GloVe, FastText
+https://papers.nips.cc/paper/2013/file/9aa42b31882ec039965f3c4923ce901b-Paper.pdf
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 7
+Probabilistic language models
+Language modelling =
+assigning probabilities to words
+in a sentence
+Which sequences of words are
+likely to appear together?
+How	do	we	compute	the	joint	probability:	
+?
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 8
+Probabilistic language models
+Language modelling =
+assigning probabilities to words
+in a sentence
+Which sequences of words are
+likely to appear together?
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 10
+Markov assumption
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 11
+How many words?
+Bigrams, 3-grams, 4-grams, 5-grams, …
+Not perfect (not capturing long term dependencies):
+The computer(s) that I just put
+into the machine room on the fifth floor is (are) crashing.
+What’s wrong
+with that??
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing  Page 12
+Neural Language
+Models
+Inspired by the lectures of Julia Tsvetkov (CMU), Jacob Eisenstein (Georgia Tech) and David Bamman (Berkeley)
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 13
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing
+Page
+13
+A History Lesson
+Feed-forward
+Neural Network
+Language Model 2001
+[1] Bengio, Y., Ducharme, R., & Vincent, P. (2001). A Neural
+Probabilistic Language Model. Proceedings of NIPS.
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 14
+Neural Language Models
+• Better empirical performance at
+language modelling
+(lower perplexity, better
+generalization, longer context)
+• Provide state-of-the-art
+dense word representations (used
+instead of word embeddings these
+days)
+• But: a lot more computation.
+Slower to train and test
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 15
+Neural Language Models
+• Idea: predicting probabilities
+rather than counting
+• Input:
+word embeddings
+(x1, x2, …, xN)
+• Output:
+P(wi
+ | wi-1, wi-2 , ... ,w2, w1)
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 16
+Option 1: Feed-forward neural LM
+• Let’s fix the window size
+(e.g. k = 4 words)
+• Input:
+concatenated k word embeddings
+into one long vector
+x = [xi-4, xi-3, xi-2, xi-1]
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 27
+Softmax over large vocabulary
+• inconvenient	to	score	the	next	word	
+over	entire	vocabulary	(similar	issues	as	
+in	the	n-gram	model)
+• Some	solutions:
+• Hierarchical	softmax
+• Noise-contrastive	estimation	(NCE)
+• Adaptive	softmax
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 28
+Softmax over large vocabulary
+• inconvenient	to	score	the	next	word	
+over	entire	vocabulary	(similar	issues	as	
+in	the	n-gram	model)
+• Some	solutions:
+• Hierarchical	softmax
+• Noise-contrastive	estimation	(NCE)
+• Adaptive	softmax
+Hierarchical Softmax uses a multi-layer binary tree, where the probability of
+a word is calculated through the product of probabilities on each edge on
+the path to that node:
+Instead of:
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 17
+Option 1: Feed-forward neural LM
+• Let’s fix the window size
+(e.g. k = 4 words)
+• Input:
+concatenated k word embeddings
+into one long vector
+x = [xi-4, xi-3, xi-2, xi-1]
+• Fully connected hidden layer
+f (Θ(x⇥z) x)
+• Output:
+softmax (Θ(z⇥y) z)
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 22
+Option 2: Recurrent neural LM
+• Maintain a context vector h
+• At each timestep (wj
+), compose the
+context with the current word xj
+ to
+create a new context for the next
+timestep:
+hj
+ = RNN(xj
+, hj-1)
+• Recurrent because we repeatedly
+apply the same function RNN( · )
+each time to consider previous step
+• If dword = dh, we can tie input (X) and
+output (B) word embeddings
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 23
+Option 2: Recurrent neural LM
+• Maintain a context vector h
+• At each timestep (wj
+), compose the
+context with the current word xj
+ to
+create a new context for the next
+timestep:
+hj
+ = RNN(xj
+, hj-1)
+• Recurrent because we repeatedly
+apply the same function RNN( · )
+each time to consider previous step
+• If we don’t want to tie X with B, we
+can also add another projection
+matrix Θ(x⇥h)
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 24
+Option 2: Recurrent neural LM
+• Maintain a context vector h
+• At each timestep (wj
+), compose the
+context with the current word xj
+ to
+create a new context for the next
+timestep:
+hj
+ = RNN(xj
+, hj-1)
+• Recurrent because we repeatedly
+apply the same function RNN( · )
+each time to consider previous step
+Learning recurrent neural LMs: Backprop through time
+In addition to each layer, now gradients for the
+stochastic gradient descent must be computed with
+respect to each timestep as well.
+“Unroll” the RNN and treat the parameters at each
+timestep as if it were another layer; apply the chain
+rule.
+(for details, see the NLP Lecture 3 or the corresponding
+chapter in Jacob Eisenstein’s book)
+Scan me to Learn
+more about BPTT 
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 19
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing
+Page
+19
+A History Lesson
+Feed-forward
+Neural Network
+Language Model 2001
+Recurrent Neural
+Network
+Language Model 2010
+Mikolov, T., Karafiát, M., Burget, L., Černocký, J., & Khudanpur, S. (2010). Recurrent neural network based
+language model. In Eleventh Annual Conference of the International Speech Communication Association.
+Elman, J. L. (1990). Finding structure in time.
+Cognitive science, 14(2), 179-211.
+Why do we need RNNs?
+• What is Sequence Learning?
+•Ways to process sequences using RNNs.
+What is Sequence Learning?
+Machine Translation Speech Recognition
+Named Entity Recognition
+Different Recurrent Methods?
+• Echo State Networks (i.e Reservoir Computing) (ESN)
+• Recurrent Neural Networks (RNN)
+• Long Short-Term Memory Networks (LSTM)
+•Gated Recurrent Units (GRU)
+RNNs
+Source: Fei-Fei Li slide:19
+RNNs
+Rolled RNN Unrolled RNN
+Initial
+hidden state
+Ways to Process Sequences using RNNs
+Video Captioning
+action prediction
+Image Captioning
+Vanilla Neural Networks Video classification 
+Many-to-One
+Many-to-Many
+Machine
+Translation
+RNN Computational
+Graph
+RNN: Computational Graph
+Language Models with RNNs
+• RNN models the word order in hidden state
+•Natural fit for sentences and sequences of pixels.
+RNN Gradient Flow
+RNN Gradient Flow
+Bengio et al, “Learning long-term dependencies with gradient descent is difficult”, IEEE Transactions on Neural Networks, 1994
+Pascanu et al, “On the difficulty of training recurrent neural networks”, ICML 2013
+Vanishing Gradient Problem
+• Lets say the value decreased like 0.863 →0.532 →0.356 →0.192 →0.117
+→0.086 →0.023 →0.019..
+• You can see that there is no much change in last 3 iterations.
+• Multiply many tanh gradients together which are potentially much less
+than zero — this leads to a vanishing gradient problem.
+Vanishing Gradients vs Exploding Gradients
+•What if we assumed no non-linearity?
+• Largest singular value > 1: Exploding gradients
+• Solution: Gradient clipping - Scale the gradient if its norm is too big
+• Largest singular value < 1: Vanishing gradients
+• Solution: Change RNN architecture
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 26
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing
+Page
+26
+A History Lesson
+Feed-forward
+Neural Network
+Language Model 2001
+Recurrent Neural
+Network
+Language Model 2010
+[3] Graves, A., Jaitly, N., & Mohamed, A. R. (2013, December). Hybrid speech recognition with deep bidirectional
+LSTM. In Automatic Speech Recognition and Understanding (ASRU), 2013 IEEE Workshop on (pp. 273-278). IEEE.
+2013
+• Initially introduced in 1997 [Hochreiter, S., & Schmidhuber, J.
+(1997). Long short-term memory. Neural computation]
+• Address the vanishing gradient problem
+• Model longer context - provide better results
+LSTM Language
+Model
+LSTM (Long Short-Term Memory Networks)
+LSTM
+e.g. Hochreiter et al. 1997 28
+LSTM
+Long
+Memory
+Short
+Memory
+LSTM vs BiLSTM
+Uni-Directional
+Bi-Directional
+Do LSTMs solve the vanishing gradient problem?
+• The LSTM architecture makes it easier for the RNN to preserve
+information over many timesteps
+• e.g. if the f = 1 and the i = 0, then the information of that cell is preserved
+indefinitely.
+• By contrast, it’s harder for vanilla RNN to learn a recurrent weight matrix Wh
+that preserves info in hidden state
+• LSTM doesn’t guarantee that there is no vanishing/exploding
+gradient, but it does provide an easier way for the model to learn
+long-distance dependencies
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing  Page 29
+Using Neural
+Language Models
+for Word
+Representation
+Inspired by the lectures of Julia Tsvetkov (CMU), Jacob Eisenstein (Georgia Tech) and David Bamman (Berkeley)
+Contextualized word
+representations (ELMo)
+• “Instead of using a fixed embedding for each word, ELMo
+looks at the entire sentence before assigning each word in
+it an embedding.”
+• ELMo goes a step further and trains a bi-directional LSTM –
+so that its language model doesn’t only have a sense of the
+next word, but also the previous word.
+• Learn word embeddings through building bidirectional
+language models (biLMs).
+http://jalammar.github.io/illustrated-bert/
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 30
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing
+Page
+30
+A History Lesson
+Feed-forward
+Neural Network
+Language Model 2001
+Recurrent Neural
+Network
+Language Model 2010
+[3] Matthew E. Peters, Mark Neumann, Mohit Iyyer, Matt Gardner, Christopher Clark,
+Kenton Lee, Luke Zettlemoyer, Deep contextualized word representations. NAACL 2018
+LSTM Language
+Model 2013
+ELMo: Deep
+contextualized word
+representations 2018
+ELMo
+• ELMo produces the contextualized
+embedding through grouping together the
+hidden states (and initial embedding) in a
+certain way (concatenation followed by
+weighted summation).
+http://jalammar.github.io/illustrated-bert/
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 31
+Stacking recurrent layers
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 32
+Bidirectional RNN
+In language it is also often useful to model past and future context
+• We can also run an RNN in the backward direction
+(reverse reading order)
+• Combining both directions works best
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 33
+Bidirectional RNN
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 34
+Using LMs as word representations
+the new-look play area is due to be completed by early spring 2020
+gerrymandered congressional districts favor representatives who play to
+the party base
+the freshman then completed the three-point play for a 66-63 lead
+Homonyms:
+She left her book in her locker last night.
+My left foot really hurts.
+• Issue with word2vec:
+one representation for all senses
+and part-of-speech of the same
+word
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 35
+Using LMs as word representations
+• Issue with word2vec:
+one representation for all senses
+and part-of-speech of the same
+word
+• Idea: we want contextualized word
+embeddings instead
+= representations of a word that
+differ depending on the context, but
+still leverage the unsupervised
+training on massive data
+• Solution:
+use the hidden layer representations
+from a neural language model.
+the new-look play area is due to be completed by early spring 2020
+gerrymandered congressional districts favor representatives who play to
+the party base
+the freshman then completed the three-point play for a 66-63 lead
+Homonyms:
+She left her book in her locker last night.
+My left foot really hurts.
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 36
+ELMo: Deep contextualized
+word embeddings
+• ELMo	=	“Embeddings	from	Language	
+Models”
+• Paper:	https://arxiv.org/pdf/1802.05365.pdf
+• Idea: we want contextualized word
+embeddings instead
+= representations of a word that
+differ depending on the context, but
+still leverage the unsupervised
+training on massive data
+• Solution:
+use the hidden layer representations
+from a neural language model.
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 37
+ELMo: Deep contextualized
+word embeddings
+• ELMo	=	“Embeddings	from	Language	
+Models”
+• Paper:	https://arxiv.org/pdf/1802.05365.pdf
+• Idea: we want contextualized word
+embeddings instead
+= representations of a word that
+differ depending on the context, but
+still leverage the unsupervised
+training on massive data
+• Solution:
+use the hidden layer representations
+from a neural language model.
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 38
+ELMo: Deep contextualized
+word embeddings
+• ELMo	=	“Embeddings	from	Language	
+Models”
+• Paper:	https://arxiv.org/pdf/1802.05365.pdf
+• Idea: we want contextualized word
+embeddings instead
+= representations of a word that
+differ depending on the context, but
+still leverage the unsupervised
+training on massive data
+• Solution:
+use the hidden layer representations
+from a neural language model.
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 39
+ELMo: Deep contextualized
+word embeddings
+• ELMo	=	“Embeddings	from	Language	
+Models”
+• Paper:	https://arxiv.org/pdf/1802.05365.pdf
+• Idea: we want contextualized word
+embeddings instead
+= representations of a word that
+differ depending on the context, but
+still leverage the unsupervised
+training on massive data
+• Solution:
+use the hidden layer representations
+from a neural language model.
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 40
+ELMo: Deep contextualized
+word embeddings
+• ELMo	=	“Embeddings	from	Language	
+Models”
+• Paper:	https://arxiv.org/pdf/1802.05365.pdf
+• Idea: we want contextualized word
+embeddings instead
+= representations of a word that
+differ depending on the context, but
+still leverage the unsupervised
+training on massive data
+• Solution:
+use the hidden layer representations
+from a neural language model.
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing  Page 41
+Using Attention-Based
+Neural Language
+Models
+for Word
+Representation
+Inspired by the lectures of Julia Tsvetkov (CMU), Jacob Eisenstein (Georgia Tech) and David Bamman (Berkeley)
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 42
+Attention for text
+Idea: Some words in the
+sentence are more important
+when trying to interpret new
+words
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 43
+Recap:
+RNN Encoder-Decoder
+Sequence to sequence
+modelling (e.g. machine
+translation) with an encoderdecoder RNN architecture:
+An encoder processes the input sequence
+and compresses the information into a vector
+(sentence embedding) of a fixed length. This
+representation is expected to be a good
+summary of the meaning of the whole source
+sequence.
+A decoder is initialized with the context
+vector to emit the transformed output. The
+early work only used the last state of the
+encoder network as the decoder initial state.
+Problem: Capturing long contexts (forgetting)
+https://lilianweng.github.io/lil-log/2018/06/24/attention-attention.html
+Sequence to
+Sequence Learning
+with RNNs
+• The model is comprised of two sub-models:
+• Encoder: The encoder is responsible for stepping through the
+input time steps and encoding the entire sequence into a fixed
+length vector called a context vector.
+• Decoder: The decoder is responsible for stepping through the
+output time steps while reading from the context vector.
+• It has a serious problem when working with long sequences.
+Seq2Seq Model with
+Attention
+• An attention model differs from a classic
+sequence-to-sequence model in two main ways
+• Instead of passing the last hidden state of the
+encoding stage, the encoder passes all the
+hidden states to the decoder.
+Seq2Seq with Attention
+Seq2Seq with Attention
+Seq2Seq with Attention
+http://jalammar.github.io/visualizing-neural-machine-translation-mechanics-of-seq2seq-models-with-attention/
+Seq2Seq with Attention
+http://jalammar.github.io/visualizing-neural-machine-translation-mechanics-of-seq2seq-models-with-attention/
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 44
+Attention
+Idea:
+Instead of building a single context vector out
+of the encoder’s last hidden state, create
+shortcuts between the context vector and the
+entire source input:
+• encoder hidden states
+• decoder hidden states
+• alignment between source and target
+The weights of these shortcut connections
+are customizable for each output
+https://lilianweng.github.io/lil-log/2018/06/24/attention-attention.html
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 45
+Computing Attention
+Learn the parameters alpha
+(the attention weights)
+For example just by adding a fully
+connected DNN with one hidden layer
+The goal is to predict how well an input
+word aligns with an output word (an
+alignment score et,t’)
+https://lilianweng.github.io/lil-log/2018/06/24/attention-attention.html
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 46
+Computing Attention
+https://lilianweng.github.io/lil-log/2018/06/24/attention-attention.html
+• Neural	attention	mechanism:	a	
+weighted	average	over	(word)	
+representations,	where	the	
+weights	are	learned,	computed	
+as	a	function	of	the	input.
+• Additive	attention:	ψ	is	a	feedforward	layer	with	concatenated	
+[k;q]	as	input.	
+• Multiplicative	attention:	ψ	is	a	
+dot	product	of	linear	projections	
+of	k,	q.	
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 47
+Self-Attention
+Self-attention is an attention
+mechanism relating different
+positions of a single sequence
+in order to compute a
+representation of the same
+sequence
+Self-attention is the method
+the Transformer uses to
+integrate the “understanding” of
+other relevant words into the
+one we’re currently processing.
+https://lilianweng.github.io/lil-log/2018/06/24/attention-attention.html
+Summary
+Neural language models overcome some of the
+computing issues of probabilistic LMs, leading to
+a better performance
+Recurrent networks state-of-the-art until 2018
+Recently, attention networks with transformer
+architectures perform the best across NLP tasks
+These models are very hard to train from scratch,
+but hidden layers of neural LMs can be used in a
+pretrained manner as “contextual word
+embeddings”

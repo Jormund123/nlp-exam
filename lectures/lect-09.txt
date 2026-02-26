@@ -1,0 +1,807 @@
+Natural Language Processing
+Lecture 2:
+Word Embeddings
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+5
+Content Overview
+▪ 30.10. Intro, types of NLP tasks, preprocessing
+▪ 6.11. Word vectors, embeddings
+▪ 13.11. Neural nets - RNNs, attention, ELMo
+▪ 20.11. Transformer overall, BERT
+▪ 27.11. BERT continued (specifics), BPE
+▪ 4.12. Bertology, GPT2, T5
+▪ 11.12. LLM Evaluation
+▪ 18.12. Decoding strategies
+▪ 8.1. from "Transformers" to "LLMs",
+instruction tuning, reasoning, alignment
+▪ 15.1. Multilingual/-modal LLMs, agents
+▪ 22.1. Ongoing research topics
+▪ 29.1. Last lecture - repetition for the exam
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+3
+Words are related! (But how?)
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+4
+● Understand what word embeddings are
+● Learn the main methods for creating them
+● Understand configuration choices in methods
+● Dealing with limitations:
+▪ Unknown words
+▪ multiple senses
+Today’s goals
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+5
+Representing words
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+6
+Representing words in pre-neural NLP times (2010s)
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+7
+Even back then, we knew that words have context
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+8
+Even back then, we knew that words have context
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+9
+Distributional hypothesis
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+10 Distributional hypothesis
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+11 Word as vectors
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+12 Words as vectors
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+13 Words as vectors
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+14
+Still, the vectors we get from
+word-word occurrence matrix are sparse
+(most are 0’s) & long (vocabulary size)
+• Alternative:
+we want to represent words as
+short (50-300 dimensional)
+& dense (real-valued) vectors
+WHY?
+• Short vectors are easier to use in ML systems
+• Dense vectors may generalize better
+• They do better at capturing synonymy
+Different methods for getting dense vectors
+• Singular value decomposition (SVD)
+• word2vec and friends: “learn” the vectors
+Words as vectors
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+15 Word2vec
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+16 Word2vec + cosine similarity
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+17 Word2vec
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+18
+Two ways to think about Word2Vec:
+● a simplification of neural language models
+● a binary logistic regression classifier
+Variants of Word2Vec :
+● Two different context
+representation options:
+○ CBOW:
+ Predict center word from (bag of) context words
+○ Skip-Gram:
+Predict context (“outside”) words
+(position independent) given center word
+● Two different optimization objectives:
+○ Negative sampling (NS)
+○ or hierarchical softmax
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+19
+Two ways to think about Word2Vec:
+● a simplification of neural language models
+● a binary logistic regression classifier
+Word2vec
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+20 Word2vec with Skip-gram
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+21 Word2vec with Skip-gram
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+22 Word2vec with Skip-gram
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+23 Word2vec with Skip-gram
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+24 Word2vec with Skip-gram and Negative Sampling
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+25 Word2vec with Continuous Bag of Words (CBOW)
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+26 Refresher: Gradient descent 
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+27 Refresher: Gradient descent 
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+28 In practice Stochastic Gradient Descent
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+29 Geometric interpretation (with a different notation)
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+30
+https://ronxin.github.io/wevi/
+Word2vec demonstration
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+31 Properties of Word2vec (and other embeddings)
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+32 How do I know if my embedding is good?
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+33
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+34 FastText
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+35 FastText
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+36 FastText
+Other$Work$on$Word$Embeddings
+• using$subword$informaMon$(e.g.,$characters)$
+in$word$embeddings
+• mulMple$embeddings$for$a$single$word$type$
+corresponding$to$different$word$senses$
+• tailoring$embeddings$using$parMcular$
+resources$or$for$parMcular$NLP$tasks$
+5$
+Other$Work$on$Word$Embeddings
+• using$subword$informaMon$(e.g.,$characters)$
+in$word$embeddings
+• mulMple$embeddings$for$a$single$word$type$
+corresponding$to$different$word$senses$
+• tailoring$embeddings$using$parMcular$
+resources$or$for$parMcular$NLP$tasks$
+6$
+Subword$Modeling$for$Word$Embeddings
+• Using$word$embeddings$has$limitaMons:$
+– closed$vocabulary$(100k]300k$words$is$typical)$
+– large$number$of$parameters!$(100k$*$300)$
+– for$morphologically]rich$languages,$using$a$
+separate$vector$for$each$word$type$is$“obviously”$
+wrong$
+• SoluMon:$character]level$modeling$
+– open$vocabulary,$fewer$parameters,$oben$similar$
+or$becer$performance$
+7$
+Early$Neural$Methods$
+morphological$analyzer$+$recursive$neural$network:$
+Luong$et$al.$(2013):$Be#er%Word%Representa/ons%with%Recursive%Neural%Networks%
+for%Morphology
+unsupervised$morphological$analysis$
+&$vector$addiMon:$
+9$
+Botha$&$Blunsom$(2014):$Composi/onal%Morphology%for%
+Word%Representa/ons%and%Language%Modelling
+10$
+visualizaMon$of$learned$morpheme$vectors:$
+Botha$&$Blunsom$(2014):$Composi/onal%Morphology%for%
+Word%Representa/ons%and%Language%Modelling
+12$
+Ling$et$al.$(2015):$
+Finding%Func/on%in%
+Form:%Composi/onal%
+Character%Models%for%
+Open%Vocabulary%
+Word%Representa/on
+BidirecMonal$LSTM$over$Characters$
+13$
+Kim$et$al.$(2016):$
+CharacterEAware%
+Neural%Language%
+Models%
+ConvoluMonal$Neural$Network$over$Character$Sequence$
+ConvoluMon$
+20$
+vector$for$not% vector$for$that% vector$for$great%
+not%that%great%
+Note:$it’s$common$to$add$a$bias$b$and$use$a$nonlinearity$g:%
+ConvoluMon$
+21$
+vector$for$not% vector$for$that% vector$for$great%
+not%that%great%
+=$“feature$map”$for$this$filter,$$
+$$$has$an$entry$for$each$posiMon$in$input$(in$this$case,$3$entries)
+Pooling$
+22$
+vector$for$not% vector$for$that% vector$for$great%
+not%that%great%
+=$“feature$map”$for$this$filter,$$
+$$$has$an$entry$for$each$posiMon$in$input$(in$this$case,$3$entries)
+how$do$we$convert$this$into$a$fixed]length$vector?$
+use$pooling:$
+max]pooling:$returns$maximum$value$in$$
+average$pooling:$returns$average$of$values$in$$
+Pooling$
+23$
+vector$for$not% vector$for$that% vector$for$great%
+not%that%great%
+=$“feature$map”$for$this$filter,$$
+$$$has$an$entry$for$each$posiMon$in$input$(in$this$case,$3$entries)
+how$do$we$convert$this$into$a$fixed]length$vector?$
+use$pooling:$
+max]pooling:$returns$maximum$value$in$$
+average$pooling:$returns$average$of$values$in$$
+then,$this$single$filter$$$$$$produces$a$single$feature$$
+value$(the$output$of$some$kind$of$pooling).$
+in$pracMce,$we$use$many$filters$of$many$different$$
+lengths$(e.g.,$n]grams$rather$than$words).$$
+ConvoluMonal$Neural$Networks$
+• “convoluMonal$layer”$=$set$of$filters$that$are$convolved$
+with$the$input$vector$(whether$x$or$hidden$vector)$
+• could$be$followed$by$more$convoluMonal$layers,$or$by$
+a$type$of$pooling$
+• filters$of$varying$n]gram$lengths$commonly$used$(1]$to$
+5]grams)$
+• CNNs$commonly$used$for$character]level$processing;$
+filters$look$at$character$n]grams$
+$$
+24$
+• what$about$simpler$methods?$
+• add$or$average$vectors$for$character$n]grams$in$
+the$word:$
+– word$space$(Schutze,$1993)$
+– deep$structured$semanMc$models$(Huang$et$al.,$2013)$
+– charagram (WieMng$et$al.,$2016)$
+– fastText (Bojanowski$et$al.,$2017)$
+29$
+fastText
+• like$word2vec,$but$represents$a$word$as$the$
+sum$of$its$character$n]gram$embeddings$and$
+an$embedding$for$the$word$itself$
+37$
+Bojanowski$et$al.$(2017):$Enriching%Word%Vectors%with%Subword%Informa/on%
+36$
+word nearest$neighbors
+vehicals vehical,$vehicles,$vehicels,$vehicular,$cars,$vehicle,$automobiles,$car
+journeying journey,$journeys,$voyage,$trip,$roadtrip,$travel,$tourney,$voyages,$road]trip
+babyyyyyy babyyyyyyy,$baby,$babys,$babe,$baby.i,$babydoll,$babycake,$darling
+word nearest$neighbors
+refunding refunds,$refunded,$refund,$repayment,$reimbursement,$rebate,$repay$
+reimbursements,$reimburse,$repaying,$repayments,$rebates,$rebaMng
+professors professor,$professorships,$professorship,$teachers,$professorial,$teacher$
+prof.,$teaches,$lecturers,$teachings,$instructors,$headteachers
+huge enormous,$tremendous,$large,$big,$vast,$overwhelming,$immense,$giant$
+formidable,$considerable,$massive,$huger,$large]scale,$great,$daunMng
+For$words$in$training$set:
+For$words$not$in$training$set:
+WieMng$et$al.$(2016):$Charagram:%Embedding%Words%and%Sentences%via%Character%nEgrams%
+fastText
+• becer$data$efficiency$than$word2vec:$
+38$
+Bojanowski$et$al.$(2017):$Enriching%Word%Vectors%with%Subword%Informa/on%
+• if$you’re$just$encoding$text$(rather$than$
+generaMng),$you$can$use$neural$architectures$like$
+these$to$capture$subword$informaMon$
+• for$generaMon,$it’s$trickier:$
+– character$RNNs$are$fine$for$generaMng$words,$but$not$
+sentences$(very$long$sequences$and$long]distance$
+dependencies)$
+• simple,$data]driven$segmentaMon$methods$have$
+emerged$as$the$standard$way$to$handle$this$
+39$
+Data]Driven$SegmentaMon$
+• Most$popular$methods:$
+– Byte$pair$encoding$(BPE)$
+– SentencePiece’s$unigram$LM$
+40$
+Data]Driven$SegmentaMon$
+• Most$popular$methods:$
+– Byte$pair$encoding$(BPE)$
+– SentencePiece’s$unigram$LM$
+• these$are$easy$and$fast$to$use$&$work$well$
+• they$permit$unbounded$vocabularies$with$a$
+relaMvely$small$number$of$parameters$
+41$
+Byte$Pair$Encoding$(BPE)$
+(Gage,$1994)$
+• simple$data$compression$technique$
+• iteraMvely$replaces$most$frequent$pair$of$
+bytes$in$a$sequence$with$a$single,$unused$byte$
+• Sennrich$et$al.$(2016)$adapted$BPE$for$
+characters$and$character$sequences$
+42$
+Byte$Pair$Encoding$(BPE)$
+• merge:$a$rule$that$combines$two$consecuMve$
+units$into$a$single$unit$
+• iniMally,$units$are$characters$
+• aber$merges,$units$become$character$sequences$
+• greedy$algorithm:$
+– merge$two$units$with$the$largest$unit$bigram$count,$
+produce$merged$unit$
+– replace$all$instances$of$that$2]unit$sequence$with$the$
+merged$unit,$recompute$counts$
+43$
+Byte$Pair$Encoding$(BPE)$
+• Sennrich$et$al.$use$BPE$based$on$word$counts$
+from$a$corpus$
+– sentences$are$not$used;$all$that’s$needed$are$
+word$types$and$their$counts$
+– special$treatment$for$end]of]word$symbol$</w>
+(an$unseen$iniMal$step$merges$final$character$in$
+each$word$with$</w>)$
+– when$segmenMng$new$data,$segments$words$
+individually$(does$not$use$context)$
+44$
+Corpus:$$$$$$$$$$$$$$$$$$$$$$$$$Merges:$
+low
+low
+lower
+lowest
+high
+high
+higher
+45$
+Sennrich$et$al.$(2016):$Neural%Machine%Transla/on%of%Rare%
+Words%with%Subword%Units
+Corpus:$$$$$$$$$$$$$$$$$$$$$$$$$Merges:$
+low</w>
+low</w>
+lower</w>
+lowest</w>
+high</w>
+high</w>
+higher</w>
+46$
+actually$the$corpus$
+looks$like$this$
+Sennrich$et$al.$(2016):$Neural%Machine%Transla/on%of%Rare%
+Words%with%Subword%Units
+Corpus:$$$$$$$$$$$$$$$$$$$$$$$$$Merges:$
+low</w>
+low</w>
+lower</w>
+lowest</w>
+high</w>
+high</w>
+higher</w>
+47$
+w </w> (2)
+r </w> (2)
+h </w> (2)
+t </w> (1)
+the$first$thing$we$do$is$
+merge$word]ending$
+characters$with$</w>
+Sennrich$et$al.$(2016):$Neural%Machine%Transla/on%of%Rare%
+Words%with%Subword%Units
+Corpus:$$$$$$$$$$$$$$SegmentaMon:$$$$$$$$$$$Merges:$
+low</w>
+low</w>
+lower</w>
+lowest</w>
+high</w>
+high</w>
+higher</w>
+48$
+w </w> (2)
+r </w> (2)
+h </w> (2)
+t </w> (1)
+Sennrich$et$al.$(2016):$Neural%Machine%Transla/on%of%Rare%
+Words%with%Subword%Units
+given$this$set$of$merges,$let’s$
+segment$the$corpus!
+Corpus:$$$$$$$$$$$$$$SegmentaMon:$$$$$$$$$$$Merges:$
+low</w>
+low</w>
+lower</w>
+lowest</w>
+high</w>
+high</w>
+higher</w>
+49$
+w </w> (2)
+r </w> (2)
+h </w> (2)
+t </w> (1)
+l o w</w>
+l o w</w>
+l o w e r</w>
+l o w e s t</w>
+h i g h</w>
+h i g h</w>
+h i g h e r</w>
+Sennrich$et$al.$(2016):$Neural%Machine%Transla/on%of%Rare%
+Words%with%Subword%Units
+Corpus:$$$$$$$$$$$$$$SegmentaMon:$$$$$$$$$$$Merges:$
+low</w>
+low</w>
+lower</w>
+lowest</w>
+high</w>
+high</w>
+higher</w>
+50$
+w </w> (2)
+r </w> (2)
+h </w> (2)
+t </w> (1)
+l o w</w>
+l o w</w>
+l o w e r</w>
+l o w e s t</w>
+h i g h</w>
+h i g h</w>
+h i g h e r</w>
+Sennrich$et$al.$(2016):$Neural%Machine%Transla/on%of%Rare%
+Words%with%Subword%Units
+looking$at$the$segmented$corpus$shows$
+us$what$merge$will$occur$next$
+Corpus:$$$$$$$$$$$$$$SegmentaMon:$$$$$$$$$$$Merges:$
+low</w>
+low</w>
+lower</w>
+lowest</w>
+high</w>
+high</w>
+higher</w>
+51$
+w </w> (2)
+r </w> (2)
+h </w> (2)
+t </w> (1)
+l o w</w>
+l o w</w>
+l o w e r</w>
+l o w e s t</w>
+h i g h</w>
+h i g h</w>
+h i g h e r</w>
+Sennrich$et$al.$(2016):$Neural%Machine%Transla/on%of%Rare%
+Words%with%Subword%Units
+what$is$the$next$merge?$
+(what$unit$bigram$appears$most$oben?)$
+Corpus:$$$$$$$$$$$$$$SegmentaMon:$$$$$$$$$$$Merges:$
+low</w>
+low</w>
+lower</w>
+lowest</w>
+high</w>
+high</w>
+higher</w>
+52$
+w </w> (2)
+r </w> (2)
+h </w> (2)
+t </w> (1)
+l o (4)
+l o w</w>
+l o w</w>
+l o w e r</w>
+l o w e s t</w>
+h i g h</w>
+h i g h</w>
+h i g h e r</w>
+Sennrich$et$al.$(2016):$Neural%Machine%Transla/on%of%Rare%
+Words%with%Subword%Units
+given$this$new$set$of$merges,$
+let’s$re]segment$the$corpus!
+Corpus:$$$$$$$$$$$$$$SegmentaMon:$$$$$$$$$$$Merges:$
+low</w>
+low</w>
+lower</w>
+lowest</w>
+high</w>
+high</w>
+higher</w>
+53$
+w </w> (2)
+r </w> (2)
+h </w> (2)
+t </w> (1)
+l o (4)
+lo w</w>
+lo w</w>
+lo w e r</w>
+lo w e s t</w>
+h i g h</w>
+h i g h</w>
+h i g h e r</w>
+Sennrich$et$al.$(2016):$Neural%Machine%Transla/on%of%Rare%
+Words%with%Subword%Units
+note:$we$will$always$
+“back$off”$to$the$
+complete$segmentaMon$
+Corpus:$$$$$$$$$$$$$$SegmentaMon:$$$$$$$$$$$Merges:$
+low</w>
+low</w>
+lower</w>
+lowest</w>
+high</w>
+high</w>
+higher</w>
+54$
+w </w> (2)
+r </w> (2)
+h </w> (2)
+t </w> (1)
+l o (4)
+lo w</w>
+lo w</w>
+lo w e r</w>
+lo w e s t</w>
+h i g h</w>
+h i g h</w>
+h i g h e r</w>
+Sennrich$et$al.$(2016):$Neural%Machine%Transla/on%of%Rare%
+Words%with%Subword%Units
+what$is$the$next$merge?$
+(what$unit$bigram$appears$most$oben?)$
+Corpus:$$$$$$$$$$$$$$SegmentaMon:$$$$$$$$$$$Merges:$
+low</w>
+low</w>
+lower</w>
+lowest</w>
+high</w>
+high</w>
+higher</w>
+55$
+w </w> (2)
+r </w> (2)
+h </w> (2)
+t </w> (1)
+l o (4)
+i g (3)
+lo w</w>
+lo w</w>
+lo w e r</w>
+lo w e s t</w>
+h i g h</w>
+h i g h</w>
+h i g h e r</w> 
+Corpus:$$$$$$$$$$$$$$SegmentaMon:$$$$$$$$$$$Merges:$
+low</w>
+low</w>
+lower</w>
+lowest</w>
+high</w>
+high</w>
+higher</w>
+56$
+w </w> (2)
+r </w> (2)
+h </w> (2)
+t </w> (1)
+l o (4)
+i g (3)
+lo w</w>
+lo w</w>
+lo w e r</w>
+lo w e s t</w>
+h ig h</w>
+h ig h</w>
+h ig h e r</w> 
+Corpus:$$$$$$$$$$$$$$SegmentaMon:$$$$$$$$$$$Merges:$
+low</w>
+low</w>
+lower</w>
+lowest</w>
+high</w>
+high</w>
+higher</w>
+57$
+w </w> (2)
+r </w> (2)
+h </w> (2)
+t </w> (1)
+l o (4)
+i g (3)
+h ig (3)
+lo w</w>
+lo w</w>
+lo w e r</w>
+lo w e s t</w>
+h ig h</w>
+h ig h</w>
+h ig h e r</w> 
+Corpus:$$$$$$$$$$$$$$SegmentaMon:$$$$$$$$$$$Merges:$
+low</w>
+low</w>
+lower</w>
+lowest</w>
+high</w>
+high</w>
+higher</w>
+58$
+w </w> (2)
+r </w> (2)
+h </w> (2)
+t </w> (1)
+l o (4)
+i g (3)
+h ig (3)
+lo w</w>
+lo w</w>
+lo w e r</w>
+lo w e s t</w>
+hig h</w>
+hig h</w>
+hig h e r</w> 
+Corpus:$$$$$$$$$$$$$$SegmentaMon:$$$$$$$$$$$Merges:$
+low</w>
+low</w>
+lower</w>
+lowest</w>
+high</w>
+high</w>
+higher</w>
+59$
+w </w> (2)
+r </w> (2)
+h </w> (2)
+t </w> (1)
+l o (4)
+i g (3)
+h ig (3)
+w e (2)
+lo we (2)
+lo w</w>(2)
+hig h</w>(2)
+low</w>
+low</w>
+lowe r</w>
+lowe s t</w>
+high</w>
+high</w>
+hig h e r</w>
+we’d$like$to$merge$e$and$r</w>,$
+but$we$merged$w$and$e$already,$so$
+that$messed$us$up$
+New$Corpus:$$$$$Merges$for$New$Corpus:$
+low (2x)
+lower
+lowest
+high (2x)
+higher
+small
+smaller
+smallest
+60$
+l o
+s m
+sm a
+sma l
+i g
+h ig
+e r</w>
+smal l
+s t</w>
+lo w</w>
+lo w
+hig h</w>
+e st</w> 
+Merges:$
+61$
+l o
+s m
+sm a
+sma l
+i g
+h ig
+e r</w>
+smal l
+s t</w>
+lo w</w>
+lo w
+hig h</w>
+e st</w>
+low ! low
+lower ! low er
+lowest ! low est
+high ! high
+higher ! hig h er
+highest ! hig h est
+small ! smal l
+smaller ! small er
+smallest ! small est
+ApplicaMon:$
+• we$can$limit$the$vocabulary$size$of$the$
+segmented$data$by$limiMng$the$number$of$
+merges$
+• this$can$be$very$helpful$for$handling$an$open$
+vocabulary$of$words$while$reducing$
+computaMon$(e.g.,$when$using$a$sobmax$over$
+the$vocabulary)$
+62$
+Stanford$SenMment$Treebank$
+BPE$merging$on$train+dev$sets$
+up$to$20k$merges$(max$number$found:$15,417)$
+Example$from$test$set:$
+writer/director/producer !
+writ@@ er@@ /@@ direct@@ or@@ /@@ producer
+(To$recover$original$text,$remove$“@@ ”)
+63$
+writ@@ er@@ /@@ direct@@ or@@ /@@ producer
+Here 's a British flick gle@@ efully un@@
+concerned with plau@@ sibility , yet just
+as determined to entertain you .
+It would n't be my prefer@@ red way of
+sp@@ ending 100 minutes or $ 7@@ .@@ 00 .
+64$
+probably$good:$“prefer”$is$related$to$“preferred”$
+maybe$bad:$“spending”$is$not$related$to$“ending”$
+probably$good:$“unconcerned”$becomes$“un$concerned”$
+maybe$bad:$“gle efully”$
+Other$Work$on$Word$Embeddings
+• using$subword$informaMon$(e.g.,$characters)$
+in$word$embeddings
+• mulMple$embeddings$for$a$single$word$type$
+corresponding$to$different$word$senses$
+• tailoring$embeddings$using$parMcular$
+resources$or$for$parMcular$NLP$tasks$
+67$
+MulMsense$Word$Embeddings
+• one$embedding$for$a$word$type$is$insufficient$
+– due$to$different$senses$of$a$word,$different$
+meanings$(polysemy,$homonymy)$
+• there$has$been$a$lot$of$work$in$learning$sense]
+specific$word$embeddings:$
+– use$a$word$sense$labeler$or$cluster$word$tokens$
+into$clusters$that$capture$word$sense$
+– learn$embeddings$for$each$sense/cluster$
+68$
+Huang$et$al.$(2012):$Improving%Word%Representa/ons%Via%Global%Context%And%
+Mul/ple%Word%Prototypes% 69$
+MulMsense$Word$Embeddings
+• nearest$neighbors$given$context:$
+70$
+Li$&$Jurafsky$(2015):$Do%Mul/ESense%Embeddings%Improve%Natural%Language%
+Understanding?%
+Neelakantan$et$al.$(2014):$Efficient%nonparametric%es/ma/on%of%mul/ple%
+embeddings%per%word%in%vector%space%
+MulMsense$Word$Embeddings$
+• limitaMons:$
+– need$a$way$to$label$senses$or$cluster$word$tokens$
+in$training$data$(and$for$downstream$tasks)$
+– fragments$training$data,$so$more$may$be$needed$
+for$esMmaMng$word$embeddings$
+– unlikely$to$get$good$clusters$for$rare$word$types$
+– unable$to$handle$new$senses$that$only$appear$in$
+test$data$
+– unclear$if$sense]specific$embeddings$are$useful$for$
+downstream$tasks$
+71$
+Do$MulMsense$Embeddings$Help$on$NLP$Tasks?$
+• yes,$on$some$tasks$
+• but$when$using$powerful$neural$
+architectures,$mulMsense
+embeddings$may$not$be$needed$
+72$
+Li$&$Jurafsky$(2015):$Do%Mul/ESense%Embeddings%Improve%Natural%Language%
+Understanding?%
+• increasing$dimensionality$of$(single]sense)$embeddings$
+achieves$some$benefit$of$mulMsense$embeddings$
+– high$dimensionality$also$may$make$it$easier$for$subsequent$
+architectures$to$extract$relevant$sense$based$on$context$

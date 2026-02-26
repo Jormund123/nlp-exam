@@ -1,0 +1,541 @@
+Research and Challenges of
+Multilingual Large Language Models
+Shujian Huang & Wenhao Zhu
+huangsj@nju.edu.cn, zhuwh@smail.nju.edu.cn
+National Key Laboratory of Novel Software Technology
+School of Computer Science, Nanjing University
+Tutorial Roadmap
+2
+‣ Chapter I: Background
+‣ Chapter II: Observations and Analyses
+‣ Chapter III: Enhancing LLM for More Languages
+‣ Chapter IV: Aligning Non-English to English
+‣ Chapter V: Future Challenges 
+‣ Language modeling aims at predicting the
+probability of the next token 𝑤! based on the
+prefix 𝑝(𝑤!|𝑤"𝑤# ⋯ 𝑤!$"):
+‣ Architecture
+- Transformer has become the backbone
+architecture of language model.
+Language Model
+Hangzhou is a __
+city
+beautiful
+…
+island
+70%
+10%
+0.001%
+3
+‣ Increasing training tokens and parameters leads to lower training loss
+(higher-level intelligence).
+Scaling-up Language Model
+Hoffmann et al., Training Compute-Optimal Large Language Models, NeurIPS'2022.
+Huang et al., Compression Represents Intelligence Linearly, COLM'2024.
+Correlation between average benchmark scores and models' loss
+4
+‣ The scaled-up language models acquire a wide spectrum of capabilities.
+Towards General Artificial Intelligence
+Wei et al., Emergent Abilities of Large Language Models, TMLR'2022.
+Chen et al., MEGA-Bench: Scaling Multimodal Evaluation to over 500 Real-World Tasks, arXiv'2024. 5
+‣ Scaling up language model makes data imbalance issues severe.
+- relatively easy to collect English corpus
+- hard to collect non-English corpus
+Unbalanced Data Distribution
+Touvron et al., LLaMA2: Open Foundation and Fine-Tuned Chat Models, arXiv'2023.
+Kudugunta et al., MADLAD-400: A Multilingual And Document-Level Large Audited Dataset, NeurIPS'2023.
+LLaMA2 MADLAD-400
+7
+‣ Scaling up language model makes data imbalance issues severe.
+- hard to collect non-English corpus
+- hard to filter non-English pages (②)
+- hard to identify page languages (③)
+- hard to filter non-English sentences (④)
+Unbalanced Data Distribution
+heavily rely on native speakers'
+observations and annotations
+Kudugunta et al., MADLAD-400: A Multilingual And Document-Level Large Audited Dataset, NeurIPS'2023.
+① deduplicate pages
+En De Zh
+② filter noisy pages ③ language identification ④ filter noisy sentences
+8
+‣ Most of post-training datasets, including instruction and preference data
+also focus on English.
+Unbalanced Data Distribution
+Wang et al., How Far Can Camels Go? Exploring the State of Instruction Tuning on Open Resources, NeurIPS'2023.
+Singh et al., Aya Dataset: An Open-Access Collection for Multilingual Instruction Tuning, arXiv'2024.
+9
+Tutorial Roadmap
+10
+‣ Chapter I: Background
+‣ Chapter II: Observations and Analyses
+‣ Chapter III: Enhancing LLM for More Languages
+‣ Chapter IV: Aligning Non-English to English
+‣ Chapter V: Future Challenges 
+‣ LLM performs much worse in translation, reasoning, factual consistency,
+etc., for languages that are dissimilar to English, such as Asian languages
+and African languages.
+Scaling up does not solve Multilingualism
+Shi et al., Language Models Are Multilingual Chain-Of-Thought Reasoners, ICLR'2023.
+Qi et al., Cross-Lingual Consistency of Factual Knowledge in Multilingual Language Models, EMNLP'2023.
+Zhu et al., Multilingual Machine Translation with Large Language Models: Empirical Results and Analysis, Findings of NAACL'2024.
+translation (Zhu et al.) reasoning (Shi et al.) knowledge (Qi et al.)
+11
+‣ LLMs perform diversely for different languages in knowledge related tasks.
+- especially poor when retrieving knowledge from other languages.
+Knowledge related tasks
+12
+Common Sense QA Factual QA Cross-lingual QA
+Gao et al., Multilingual Pretraining and Instruction Tuning Improve Cross-Lingual Knowledge Alignment, But Only Shallowly, NAACL'2024.
+‣ Knowledge retrieving seems to be the key obstacle in cross-lingual transfer,
+i.e. performance in another language when trained in one.
+‣ Knowledge-free tasks are better transferred to other languages.
+Knowledge v.s. Cross-lingual Transfer
+13
+ Results 309
+ure 1: XLTR of different models on StrategyQA. Solid
+es: WF results; Dashed lines: NF results. The label of
+ning language (en) is capitalized.
+Figure 3: XLTR on the different parts of KFRD
+323 compared to when it is not. This suggests that the
+ficiency in these two languages, which adverKnowledge Related Tasks Knowledge-free Tasks
+Hu et al., Large Language Models Are Cross-Lingual Knowledge-Free Reasoners, arxiv'2024.
+‣ Wendler et al. discover that when LLMs
+perform multilingual tasks, they show a
+three-phase working pattern.
+‣ by observing layer-wise logit lens:
+- phase 1: grounding to non-sense tokens
+- phase 2: grounding to English tokens
+- phase 3: grounding to non-English tokens
+Understanding LLM's Multilingual Working Pattern
+14
+Phase 3
+Phase 2
+Phase 1
+Wendler et al., Do Llamas Work in English? On the Latent Language of Multilingual Transformers, ACL'2024.
+‣ layer-wise qualitative fine-grained observation
+- entropy: whether latents are orthogonal to output token space
+- token energy: how much of the latent is relevant for predicting the next
+token
+- language probability: the prob that the grounded token belongs to a
+specific language
+‣ proposed three-phase working pattern
+- phase 1: context understanding
+- phase 2: concept processing
+- phase 3: token generation
+Understanding LLM's Multilingual Working Pattern
+15
+Wendler et al., Do Llamas Work in English? On the Latent Language of Multilingual Transformers, ACL'2024.
+‣ Language specific neurons are mainly
+distributed in the models' first and last few
+layers (Bhattacharya & Bojar., Kojima et al.,
+Tang et al.).
+‣ The models can control language in text
+generation by intervening with languagespecific neurons (Kojima et al., Tang et al.).
+Neuro-level Analysis
+Bhattacharya & Bojar, Unveiling Multilinguality in Transformer Models: Exploring Language Specificity in Feed-Forward Networks, arXiv'2023.
+Kojima et al., On the Multilingual Ability of Decoder-based Pre-trained Language Models: Finding and Controlling Language-Specific Neurons, NAACL.2024.
+Tang et al., Language-Specific Neurons: The Key to Multilingual Capabilities in Large Language Models, ACL'2024.
+BLOOM-1.7B (Fr) LLaMA2-13B (Zh)
+16
+‣ Disabling language-specific neurons
+harms performance, whereas
+deactivating random neurons does
+not.
+‣ Fine-tuning language-specific
+neurons boost performance,
+whereas fine-tuning random
+neurons does not.
+Neuro-level Analysis
+Zhao et al., How do Large Language Models Handle Multilingualism? arXiv'2024.
+17
+‣ Same concept in different languages may activate the same internal
+pattern.
+Analysis of Internal Representation
+Scaling Monosemanticity: Extracting Interpretable Features from Claude 3 Sonnet (https://transformer-circuits.pub/2024/scaling-monosemanticity/). 18
+‣ Observed:
+- diverse performance across languages.
+- knowledge retrieval/transfer affects the performance.
+‣ Analysis:
+- solving tasks in other languages may have a multi-phase working pattern.
+- there are language specific and language agonistic neurons.
+- there are shared patterns for the same concept in different languages.
+‣ The step further:
+- how do the cross-lingual effects/transfer happen?
+- from understanding to improving multilingualism.
+Take-away
+19
+Tutorial Roadmap
+20
+‣ Chapter I: Background
+‣ Chapter II: Observations and Analyses
+‣ Chapter III: Enhancing LLM for More Languages
+‣ Chapter IV: Aligning Non-English to English
+‣ Chapter V: Future Challenges 
+‣ Working pattern in three phrases
+- Phase 1: context understanding requires language understanding
+- Phase 2: concept processing requires knowledge retrieval, reasoning, ...
+- Phase 3: token generation requires language generation
+‣ Knowing the Language(s) affects all three phases.
+- massive training with monolingual data
+- leveraging existing multilingual models
+‣ Advance Abilities
+- multilingual post-training
+Improving LLM's Multilingual Performance
+21
+‣ tokenizer
+- fertility issue: it is expensive to process under-represented languages.
+- but vocabulary extension may have negative results (TowerLLM, LLaMaX).
+Continual Pretraining Recipe
+Hyung Won Chung., Large Language Models (in 2023), invited talk@Seoul National University.
+Alves et al., Tower: An Open Multilingual Large Language Model for Translation-Related Tasks, arXiv'2024
+Lu et al., LLaMAX: Scaling Linguistic Horizons of LLM by Enhancing Translation Capabilities Beyond 100 Languages, Findings of EMNLP'2024
+Zhao et al., LLaMA Beyond English: An Empirical Study on Language Capability Transfer, arXiv'2024
+"Many words don't map to one token: indivisible."
+tokenize
+embedding
+22
+‣ data collection
+- multilingual monolingual resource, such as mC4, MADLAD-400, etc.
+- multilingual parallel resource, such as CC100, ParaCrawl, LegoMT, etc.
+- code-switched data augmentation
+Continual Pretraining Recipe
+Xue et al., mT5: A Massively Multilingual Pre-trained Text-to-Text Transformer, NAACL'2021.
+Kudugunta et al., MADLAD-400: A Multilingual And Document-Level Large Audited Dataset, arXiv'2023.
+Banon et al., ParaCrawl: Web-Scale Acquisition of Parallel Corpora, ACL'2020.
+Ji et al., EMMA-500: Enhancing Massively Multilingual Adaptation of Large Language Models, arXiv'2024.
+Yuan et al., Lego-MT: Learning Detachable Models for Massively Multilingual Machine Translation, Findings of ACL'2023. 23
+‣ data mixture
+- incorporating English corpus avoids catastrophic forgetting
+- mixing monolingual and parallel data achieves the highest quality
+- generalize well even to unseen languages
+Continual Pretraining Recipe
+Alves et al., Tower: An Open Multilingual Large Language Model for Translation-Related Tasks, arXiv'2024.
+Lu et al., LLaMAX: Scaling Linguistic Horizons of LLM by Enhancing Translation Capabilities Beyond 100 Languages, Findings of EMNLP'2024.
+TowerLLM (Alves et al.) LLaMAX (Lu et al.)
+24
+‣ architecture: dense vs. sparse
+- all-in-one model may encounter "multilingual curse" (Conneau et al.).
+- recent efforts start to explore enhancing the base model with languagespecific modules (Xu et al., Zhou et al. )
+Continual Pretraining Recipe
+Conneau et al., Unsupervised cross-lingual representation learning at scale, ACL'2020.
+Xu et al., X-ALMA: Plug & Play Modules and Adaptive Rejection for Quality Translation at Scale, arXiv'2024.
+Zhou et al., MoE-LPR: Multilingual Extension of Large Language Models through Mixture-of-Experts with Language Priors Routing, arXiv'2024.
+multilingual
+curse
+X-ALMA (Xu et al.)
+MoE-LPR (Zhou et al.)
+25
+‣ use an off-the-shelf multilingual encoder as an plug-in module to map
+multilingual queries into the English semantic space.
+Multilingual Encoder as Plug-in
+26
+share similar philosophy as
+VLM
+Yoon et al., LangBridge: Multilingual Reasoning Without Multilingual Supervision. ACL'2024.
+Huang et al., MindMerger: Efficient Boosting LLM Reasoning in non-English Languages. NeurIPS'2024.
+Liu et al., LLaVA: Large Language and Vision Assistant Visual Instruction Tuning. NeurIPS'2023.
+LLaVA (Liu et al.)
+‣ The multilingual encoder will map multilingual
+queries into LLM's English representation space.
+‣ The plug-in multilingual encoder significantly
+narrows the gap between non-English languages
+and English.
+- does not require any multilingual supervision
+- generalize to multiple languages during test time
+Multilingual Encoder as Plug-in
+Yoon et al., LangBridge: Multilingual Reasoning Without Multilingual Supervision. ACL'2024. 27
+‣ Enhancing input queries with mapped representations is
+more effective than replacing them.
+‣ Larger encoder often has stronger mapping capability
+and achieves larger improvements.
+‣ cons: limited in language generation
+Multilingual Encoder as Plug-in
+Huang et al., MindMerger: Efficient Boosting LLM Reasoning in non-English Languages, NeurIPS'2024. 28
+‣ Improving the ratio of other languages by sampling
+- show better alignment among languages
+- fall behind English-centric models
+Balanced Pretraining
+29
+of
+l.,
+4),
+es
+es.
+ke
+Lu
+ic
+es
+sl.,
+wvre
+Figure 1: Languages and domains distribution in the
+pre-training data of FuxiTranyu.
+Models m-ARC m-Hellaswag m-MMLU XWinograd XCOPA XStoryCloze
+(25-shot) (10-shot) (5-xhot) (5-shot) (0-shot) (0-shot)
+Llama-2-7B 35.5 48.6 35.4 78.0 58.9 55.6
+Mistral-7B-v0.1 40.7 54.5 46.7 80.5 55.8 57.2
+BLOOM-7B1 31.8 43.4 27.1 70.0 56.9 58.2
+PolyLM-13B 30.6 46.0 26.4 73.4 58.9 56.4
+LLaMAX2-7B 33.1 50.3 26.7 76.9 54.5 58.8
+FuxiTranyu-8B 32.7 51.8 26.6 76.1 60.5 58.9
+Table 2: Average performance of FuxiTranyu-8B base model compared to BLOOM-7B1, PolyLM-13B, LlMistral-7B-v0.1, and LLaMAX2-7B on mutlilingual discriminative and generative tasks.
+Models m-ARC m-Hellaswag m-MMLU XWinograd XCOPA XStoryCloze Translation Summarizatio(25-shot) (10-shot) (5-shot) (5-shot) (0-shot) (0-shot) (BLEU, 0-shot) (ROUGE, 0-shLlama-2-Chat-7B 36.4 46.3 36.0 74.8 55.9 56.5 22.1 4.6
+Mistral-7B-Instruct-v0.1 36.3 45.5 39.0 74.0 54.5 53.4 19.1 2.2
+BLOOMZ7B131238025864053349814744Sun et al., FuxiTranyu: A Multilingual Large Language Model Trained with Balanced Data, arxiv'2024.
+‣ PreAlign: pretrain the LLM for language alignment
+‣ The alignment may help multilingualism since early stage of pretraining.
+Early Establishment of Alignment
+30
+Li et al., PreAlign: Boosting Cross-lingual Transfer by Early Establishment of Multilingual Alignment, EMNLP'2024.
+‣ PreAlign: pretrain the LLM for language alignment
+‣ The alignment may help multilingualism since early stage of pretraining.
+- improves the low-resource language and cross-lingual transfer
+Early Establishment of Alignment
+31 Figure 4: Knowledge application accuracy at each training period of different models. f indicates the frequency of
+thetestknowledgeLi et al., PreAlign: Boosting Cross-lingual Transfer by Early Establishment of Multilingual Alignment, EMNLP'2024.
+‣ One basic idea to enhance non-English
+performance is to create multilingual posttraining data using machine translation.
+- for general task: Aya, Bactrian-X, Okapi
+- for specific task: MathOctopus
+Multilingual Post-training
+Singh et al., Aya Dataset: An Open-Access Collection for Multilingual Instruction Tuning. ACL'2024.
+Li et al., Bactrian-X : A Multilingual Replicable Instruction-Following Model with Low-Rank Adaptation. arXiv'2023.
+Lai et al., Okapi: Instruction-tuned Large Language Models in Multiple Languages with Reinforcement Learning from Human Feedback. EMNLP'2023.
+Chen et al., Breaking Language Barriers in Multilingual Mathematical Reasoning: Insights and Observations. arXiv'2023. 32
+‣ performance improvement
+- Improves multilingual performance with limited data (Shaham et al.).
+‣ language generalization
+- Enhances cross-lingual generalization in unseen languages (Shaham et al.,
+Kew et al., Muennighoff et al.).
+Pros of Multilingual Post-training
+Muennighoff et al., Crosslingual Generalization through Multitask Finetuning, ACL'2023
+Shaham et al., Multilingual Instruction Tuning With Just a Pinch of Multilinguality, ACL'2024
+Kew et al, Turning English-centric LLMs Into Polyglots: How Much Multilinguality Is Needed? arXiv'2024
+33
+‣ cross-lingual alignment
+- Multilingual Instruction-tuning can hardly improve cross-lingual
+consistency and conductivity (Gao et al.).
+‣ data quality
+- Translation engines struggle with lengthy texts with symbols (Zhu et al.).
+‣ annotation cost
+- Translating training data into multiple languages is costly, and evolving
+datasets quickly make translations outdated.
+Cons of Multilingual Post-training
+Gao et al., Multilingual Pretraining and Instruction Tuning Improve Cross-Lingual Knowledge Alignment, But Only Shallowly, NAACL'2024.
+Zhu et al., Question Translation Training for Better Multilingual Reasoning, Findings of ACL'2024. 34
+‣ It is more challenge to improve advanced abilities, such as instruction
+following, multi-turn conversation, human alignment, etc.
+‣ Leveraging a pivot language, such as English, improves the process.
+Leveraging Pivot Languages
+35
+Zhang et al., Plug: Leveraging pivot language in cross-lingual instruction tuning, ACL'2024.
+Geng et al., Why Not Transform Chat Large Language Models to Non-English? arxiv'2024.
+vot Language in Cross-Lingual Instruction Tuning
+1† , Dong-Ho Lee2†
+, Yuwei Fang3, Wenhao Yu1
+,
+o Jia1, Meng Jiang1, Francesco Barbieri3
+Dame 2University of Southern California 3Snap Inc.
+zzhang23@nd.edu
+bly advanced
+n understanduman instruch-resource lanresource ones
+alanced founs different lanven language
+data. To tackle
+guage guided
+h that utilizes
+arily English,
+ion tuning in
+s the model to
+ivot language,
+the target lan we introduce
+f instructions
+n, Italian, and
+essionaltrans詹姆斯·韦伯望远镜是什么？
+(What is James Webb Telescope?)
+Respond in Chinese.
+詹姆斯·韦伯望远镜是……???
+(James Webb Telescope is ……???)
+詹姆斯·韦伯望远镜是什么？
+(What is James Webb Telescope?)
+Think in English, then respond in Chinese.
+詹姆斯·韦伯望远镜是一个红外线太空望远镜！
+(James Webb Telescope is an infrared space telescope!)
+Let me interpret the instruction in
+English: What is James Webb
+Telescope? So the English response
+is: James Webb Telescope is an
+infrared space telescope……
+Figure 1: When humans struggle to learn a second language, they tend to comprehend the instruction and
+draft a response in their native language, before finally
+responding in the target language. With a similar philosophywetrainLLMstoutilizeahigh-resourcelanguage
+‣ Enabling support for more languages with existing LLMs involves continue
+pre-training: tokenization, data mixture, multilingual curse, etc.
+‣ Multilingualism could also be taken care of since pretraining, or even
+earlier.
+‣ Post-training also improves the multilingual ability, but requires more
+advanced labeled data.
+‣ Further Step:
+- more efficient solution (data, compute)
+- may come from better alignment/pivot
+Take-away
+36
+Tutorial Roadmap
+37
+‣ Chapter I: Background
+‣ Chapter II: Observations and Analyses
+‣ Chapter III: Enhancing LLM for More Languages
+‣ Chapter IV: Aligning Non-English to English
+‣ Chapter V: Future Challenges 
+‣ Explicit Approaches
+- Prompting LLM to think in English (Shi et al., Qin et al.)
+- Prompting LLM to translate the question and answer (Shi et al., Huang et al., Qin et al.)
+‣ Implicit Approaches
+- Eliciting English thinking with translation tasks (Zhu et al.)
+- Improve non-English thinking with English thinking via Preference optimization (She et
+al.)
+‣ Test-bed
+- mGSM (the multilingual benchmark adopted by most leading LLM teams)
+Make the Best Use of LLM's English Expertise
+38
+‣ Task: based on the given math question, predict the numerical answer with
+multiple reasoning steps.
+‣ Shi et al. extend this to a multilingual task (mGSM).
+mGSM: Multilingual Mathematical Reasoning
+Shi et al., Language Models Are Multilingual Chain-Of-Thought Reasoners. ICLR'2023.
+English
+German
+Chinese
+human-translate
+39
+‣ Intermediate reasoning steps help models achieve substantial reasoning
+performance gains across all languages.
+‣ Prompting LLM to solve the problem with English CoT
+- English in-context exemplars & English prefix: "Step-by-Step Answer"
+- English CoT consistently lead to competitive or better results than those
+written in the native language of the question
+Explicit Approach: Ask LLM to Think in English
+Shi et al., Language Models Are Multilingual Chain-Of-Thought Reasoners. ICLR'2023.
+40
+‣ Prompting LLM to translate question into English and answer it with
+English CoT.
+‣ This increases inference cost and is less effective for LLMs with weak
+multilingual translation capabilities.
+Explicit Approach: Translate-test
+Huang et al., Not All Languages Are Created Equal in LLMs: Improving Multilingual Capability by Cross-Lingual-Thought Prompting, Findings of EMNLP, 2023
+Qin et al., Cross-lingual Prompting: Improving Zero-shot Chain-of-Thought Reasoning across Languages. EMNLP, 2023 41
+‣ Training LLM on translating non-English to English strengthens language
+alignment and implicitly encourages LLM to connect non-English questions
+to English questions.
+Implicit Approach: Question Translation Training
+Zhu et al., Question Translation Training for Better Multilingual Reasoning, Findings of ACL'2024.
+Zhu et al. The Power of Question Translation Training in Multilingual Reasoning: Broadened Scope and Deepened Insights, arXiv'2024.
+42
+‣ The added QAlign stage significantly reduce the gap between non-English
+languages and English.
+‣ Perform well with both chain-of-thought reasoning and program-ofthought reasoning.
+Flexible Modular Framework
+Zhu et al., Question Translation Training for Better Multilingual Reasoning, Findings of ACL'2024.
+Zhu et al. The Power of Question Translation Training in Multilingual Reasoning: Broadened Scope and Deepened Insights, arXiv'2024.
+43
+‣ The question alignment framework effectively scales to extremely large
+language models, both dense and sparse.
+‣ Proxy-tuning can quickly extrapolate the results from small models to large
+models without updating any parameters in the large model.
+Scalable Language Alignment
+Zhu et al., The Power of Question Translation Training in Multilingual Reasoning: Broadened Scope and Deepened Insights, arXiv'2024.
+Liu et al., Tuning Language Models by Proxy, COLM'2024.
+44
+‣ Another evidence of establishing language alignment is the improvement it
+brings to the consistency of predicted answers against multilingual queries.
+Consistency across Multilingual Query
+Zhu et al., Question Translation Training for Better Multilingual Reasoning, Findings of ACL'2024.
+Zhu et al. The Power of Question Translation Training in Multilingual Reasoning: Broadened Scope and Deepened Insights, arXiv'2024.
+45
+‣ Improve LLM's multilingual ability with the help of its English thinking,
+which requires no additional labeling
+- free, internal teacher, which requires no additional labeling
+- step 1: preference estimation
+- step 2: preference optimization
+Implicit Approach: Preference Optimization
+46
+She et al., MAPO: Advancing Multilingual Reasoning through Multilingual Alignment-as-Preference Optimization, ACL'2024.
+‣ After the preference optimization, the non-English thinking are more
+similar to the English thinking.
+Making Reasoning Path More Consistent
+She et al., MAPO: Advancing Multilingual Reasoning through Multilingual Alignment-as-Preference Optimization, ACL'2024. 47
+‣ Comparing to multilingual post-training, which requires extensive data
+labeling, leveraging English abilities seems to be a more efficient solution.
+- close-source models only allow explicit approaches
+- implicit approaches pushes open-source models to a new height.
+‣ Further Step:
+- Using English v.s. Using Native Language
+- More general solution that generalize across tasks.
+- Implicit solution that does not affect user experience.
+Take-away
+48
+‣ Chapter I: Background
+‣ Chapter II: Observations and Analyses
+‣ Chapter III: Enhancing LLM for More Languages
+‣ Chapter IV: Aligning Non-English to English
+‣ Chapter V: Future Challenges
+Tutorial Roadmap
+49
+‣ Developing multilingual system for real-world applications
+- evaluation📏: from specific tasks to general tasks
+- data📊: from basic data mixing to strategic data mixing
+- model🧭: from action model to reward model
+- culture⛵: from fully sharing to selective sharing
+What's Next?
+50
+‣ Math reasoning is still far away from real-world applications.
+‣ Developing more powerful multilingual systems requires the curation of
+reliable and comprehensive benchmark.
+From Specific Task to General Tasks
+GPT-4o Llama3 Gemini-1.5
+51
+‣ Estimating the optimal data mixture recipe is one of the key problems in
+multilingual research.
+‣ He et al. pioneered the formulation of a multilingual scaling law.
+- The cross-entropy loss (L) is related to model size (N), dataset size (D),
+and sampling ratios for different language families (p).
+From Basic Mixing to Strategic Mixing
+He et al., Scaling Laws for Mul6lingual Language Models, arXiv’2024. 52
+‣ Reward model is becoming
+increasingly important
+- LLM-as-a-judge
+- self-improvement
+- test-time scaling
+‣ Multilingual Reward Model
+- Again, reward model face challenges
+in multilingual context.
+- Is it possible to adapt English reward
+model to multilingual scenarios?
+From Action Model to Reward Model
+Wu et al. Reuse Your Rewards: Reward Model Transfer for Zero-Shot Cross-Lingual Alignment. arXiv'2024. 53
+Gureja et al. M-REWARDBENCH: Evaluating Reward Models in Multilingual Settings. arXiv'2024.
+‣ Not all capabilities/knowledge should be shared across languages, as
+transferring English proficiency may introduce English bias.
+- For example, dragons symbolize different meanings in different cultures.
+From Fully Sharing to Selective Sharing
+Chinese dragon western dragon
+54
+‣ Adding new modalities, such as vision, will definitely makes LLM more
+capable.
+‣ How will different modalities interact, and how will the added modality
+impact the model's multilingual capabilities?
+From Single-Modality to Multi-Modality
+Yue et al. Pangea: A Fully Open Multilingual Multimodal LLM for 39 Languages. arXiv'2024. 55
+‣ Although LLMs have become highly capable,
+their multilingual performance remains uneven.
+‣ Breaking the language barriers may be
+essential for fair-usage of LLMs.
+‣ Progress have been made in understanding
+and improving the multilingual process of
+LLMs.
+‣ But still more challenges ahead!
+- Knowledge, Reasoning, Alignment.
+Conclusion
+56
+Thanks for your attention!
+huangsj@nju.edu.cn
+zhuwh@smail.nju.edu.cn

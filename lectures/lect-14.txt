@@ -1,0 +1,534 @@
+Lecture 5:
+Transformers, BERT
+Natural Language Processing
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+4
+● Understanding DNN attention and self-attention
+● Understanding encoder-decoder architecture
+● Basics of Transformers
+● Drawing parallels between RNNs and Transformer
+● Encoder-based Transformer models: BERT
+Today’s goals
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+3
+● Language modeling as a task, probabilistic vs neural LM
+● From plain vanilla DNNs to RNNs, backprop through time, LSTM
+● ELMo as a way to obtain contextual word representations from a
+LSTM-based language model
+● RNN architectures, encoder, decoder
+Recap from last time and important concepts
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 2
+Recap: Neural LM,
+Attention &
+Self-Attention
+Inspired by the lectures of Julia Tsvetkov (CMU), Jacob Eisenstein (Georgia Tech) and David Bamman (Berkeley)
+Ways to Process Sequences using RNNs
+Video Captioning
+action prediction
+Image Captioning
+Vanilla Neural Networks Video classification 
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 3
+Neural Language Models
+• Better empirical performance at
+language modelling
+(lower perplexity, better
+generalization, longer context)
+• Provide state-of-the-art
+dense word representations (used
+instead of word embeddings these
+days)
+• But: a lot more computation.
+Slower to train and test
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 4
+Neural Language Models
+• Idea: predicting probabilities
+rather than counting
+• Input:
+word embeddings
+(x1
+, x2
+, …, xN)
+• Output:
+P(wi
+ | wi-1, wi-2 , ... ,w2
+, w1
+)
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 5
+Stacking recurrent layers
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 6
+Using Neural
+Language Models
+for Word
+Representation
+Inspired by the lectures of Julia Tsvetkov (CMU), Jacob Eisenstein (Georgia Tech) and David Bamman (Berkeley)
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 7
+Bidirectional RNN
+In language it is also often useful to model past and future context
+• We can also run an RNN in the backward direction
+(reverse reading order)
+• Combining both directions works best
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 8
+Bidirectional RNN
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 9 ELMo: Deep contextualized
+word embeddings
+• ELMo = “Embeddings from Language
+Models”
+• Paper: https://arxiv.org/pdf/1802.05365.pdf
+• Idea: we want contextualized word
+embeddings instead
+= representations of a word that
+differ depending on the context, but
+still leverage the unsupervised
+training on massive data
+• Solution:
+use the hidden layer representations
+from a neural language model.
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 10
+Using Attention-Based
+Neural Language
+Models
+for Word
+Representation
+Inspired by the lectures of Julia Tsvetkov (CMU), Jacob Eisenstein (Georgia Tech) and David Bamman (Berkeley)
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 11 Recap:
+RNN Encoder-Decoder
+Sequence to sequence
+modelling (e.g. machine
+translation) with an
+encoder-decoder RNN
+architecture:
+An encoder processes the input sequence
+and compresses the information into a vector
+(sentence embedding) of a fixed length. This
+representation is expected to be a good
+summary of the meaning of the whole source
+sequence.
+A decoder is initialized with the context vector
+to emit the transformed output. The early
+work only used the last state of the encoder
+network as the decoder initial state.
+Problem: Capturing long contexts (forgetting)
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 12 Recap:
+RNN Encoder-Decoder
+Sequence to sequence
+modelling (e.g. machine
+translation) with an
+encoder-decoder RNN
+architecture:
+An encoder processes the input sequence
+and compresses the information into a vector
+(sentence embedding) of a fixed length. This
+representation is expected to be a good
+summary of the meaning of the whole source
+sequence.
+A decoder is initialized with the context vector
+to emit the transformed output. The early
+work only used the last state of the encoder
+network as the decoder initial state.
+Problem: Capturing long contexts (forgetting)
+https://lilianweng.github.io/lil-log/2018/06/24/attention-attention.html
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 13
+Attention for text
+Idea: Some words in the
+sentence are more important
+when trying to interpret new
+words
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 14
+Attention
+Idea:
+Instead of building a single context vector out
+of the encoder’s last hidden state, create
+shortcuts between the context vector and the
+entire source input:
+• encoder hidden states
+• decoder hidden states
+• alignment between source and target
+The weights of these shortcut connections are
+customizable for each output
+https://lilianweng.github.io/lil-log/2018/06/24/attention-attention.html
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 15
+Attention
+https://lilianweng.github.io/lil-log/2018/06/24/attention-attention.html
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 16
+Computing Attention
+Learn the parameters alpha
+(the attention weights)
+For example just by adding a fully
+connected DNN with one hidden layer
+The goal is to predict how well an input
+word aligns with an output word (an
+alignment score et,t’)
+https://lilianweng.github.io/lil-log/2018/06/24/attention-attention.html
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 17
+Computing Attention
+https://lilianweng.github.io/lil-log/2018/06/24/attention-attention.html
+• Neural attention mechanism: a
+weighted average over (word)
+representations, where the
+weights are learned, computed
+as a function of the input.
+• Additive attention: ψ is a
+feed-forward layer with
+concatenated [k;q] as input.
+• Multiplicative attention: ψ is a
+dot product of linear projections
+of k, q. 
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 18
+Self-Attention
+Self-attention is an attention
+mechanism relating different
+positions of a single sequence
+in order to compute a
+representation of the same
+sequence
+Self-attention is the method
+the Transformer uses to
+integrate the “understanding”
+of other relevant words into
+the one we’re currently
+processing.
+https://lilianweng.github.io/lil-log/2018/06/24/attention-attention.html
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 19
+Attention-based LM
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 20
+The Transformer
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 21
+Transformer
+• Like LSTM, Transformer is an
+architecture for transforming
+one sequence into another
+one with the help of two parts
+(Encoder and Decoder)
+• but it differs from the
+previously described
+sequence-to-sequence
+models because it does not
+use any Recurrent Networks
+• Both Encoder and Decoder
+are composed of stacked
+modules that consist mainly of
+Multi-Head Attention and
+Feed Forward layers.
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 22
+Transformer self-attention
+• Q is a matrix that contains the
+query (vector representation of
+one word in the sequence)
+• K are all the keys (vector
+representations of all the
+words in the sequence)
+• V are the values, which are
+again the vector
+representations of all the
+words in the sequence
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 23
+Transformer self-attention
+• Like LSTM, Transformer is an
+architecture for transforming
+one sequence into another
+one with the help of two parts
+(Encoder and Decoder)
+• but it differs from the
+previously described
+sequence-to-sequence
+models because it does not
+use any Recurrent Networks
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 24
+Transformer self-attention
+• Like LSTM, Transformer is an
+architecture for transforming
+one sequence into another
+one with the help of two parts
+(Encoder and Decoder)
+• but it differs from the
+previously described
+sequence-to-sequence
+models because it does not
+use any Recurrent Networks
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 25
+Transformer multihead self-attention
+• Different words in a sentence
+can relate to each other in
+many different ways at once
+• It is difficult to capture all of
+the different kinds of relations
+• Transformers address this
+issue with multihead
+self-attention layers = sets of
+self-attention layers, called
+heads, that reside in parallel at
+the same depth in a model,
+each with its own set of
+parameters
+• This way each head can learn
+different aspects of the
+relationships among inputs at
+the same level of abstraction.
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 26
+Transformer multihead self-attention
+• Different words in a sentence
+can relate to each other in
+many different ways at once
+• It is difficult to capture all of
+the different kinds of relations
+• Transformers address this
+issue with multihead
+self-attention layers = sets of
+self-attention layers, called
+heads, that reside in parallel at
+the same depth in a model,
+each with its own set of
+parameters
+• This way each head can learn
+different aspects of the
+relationships among inputs at
+the same level of abstraction.
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 27
+One transformer layer
+• The self-attention calculation lies
+at the core of what’s called a
+transformer block, which, in
+addition to the self-attention
+layer, includes additional
+feedforward layers, residual
+connections, and normalizing
+layers.
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 28
+One transformer layer
+• a typical transformer block
+consists of a single attention
+layer followed by a
+fully-connected feedforward
+layer with residual connections
+and layer normalizations
+• These blocks can then be stacked
+just as was the case for stacked
+RNNs
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 29
+Transformer architecture
+• a typical transformer block
+consists of a single attention
+layer followed by a
+fully-connected feedforward
+layer with residual connections
+and layer normalizations
+• These blocks can then be stacked
+just as was the case for stacked
+RNNs
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 30
+Transformer architecture
+• a typical transformer block
+consists of a single attention
+layer followed by a
+fully-connected feedforward
+layer with residual connections
+and layer normalizations
+• These blocks can then be stacked
+just as was the case for stacked
+RNNs
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 31
+Training a transformer LM
+• Somewhat similar setup as RNN
+but can be much easier
+parallelized (everything happens
+simultaneously, no recurrence)
+• Generally, requires lots of
+computing power to train
+• The GPT-3 model requires 175
+billion parameters and 22
+graphic processors that would
+cost somewhere between $4.6
+million and $12 million to train
+• BERT large has 345
+million parameters:
+https://github.com/google-resea
+rch/bert
+• For ELMo, the LSTM has about
+100 million parameters and the
+softmax layer 400
+million parameters
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 32
+Few more
+Transformer
+secrets
+Inspired by the lectures of Julia Tsvetkov (CMU), Jacob Eisenstein (Georgia Tech) and David Bamman (Berkeley)
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 33
+Training a transformer LM
+• Somewhat similar setup as RNN
+but can be much easier
+parallelized (everything happens
+simultaneously, no recurrence)
+• Generally, requires lots of
+computing power to train
+• The GPT-3 model requires 175
+billion parameters and 22
+graphic processors that would
+cost somewhere between $4.6
+million and $12 million to train
+• BERT large has 345
+million parameters:
+https://github.com/google-resea
+rch/bert
+• For ELMo, the LSTM has about
+100 million parameters and the
+softmax layer 400
+million parameters
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 34
+Transformer architecture
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 35
+Positional Encoding
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 36
+Transformer architecture
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 37
+Non-linearities
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 38
+Transformer architecture
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 39
+Masking the future in decoder 
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 40
+Transformer architecture
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 41
+Subword embedding
+https://aclanthology.org/P16-1162.pdf
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 42
+Subword embedding
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 43
+Using Neural
+Language Models
+for Pretraining
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 44
+Pretraining through language modeling
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 45
+Pretraining and finetuning
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 46
+Three ways of pretraining
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 47
+Pretraining with Encoders
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 48 BERT: Bidirectional Encoder
+Representations from Transformers
+https://arxiv.org/pdf/1810.04805.pdf
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 49 BERT: Bidirectional Encoder
+Representations from Transformers 
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 50 BERT: Bidirectional Encoder
+Representations from Transformers 
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 51
+Pretraining Decoders
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 52
+Pretraining Decoders
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 53
+Pretraining Decoders
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 54 Generative Pretrained Transformer
+(GPT)
+https://www.cs.ubc.ca/~amuham01/LING530/papers/radf
+ord2018improving.pdf
+Prof. Dr. Lucie Flek Introduction to Natural Language Processing Page 55
+Study material
+Some more resources:
+Stanford lecture: http://web.stanford.edu/class/cs224n/slides/cs224n-2023-lecture10-nlg.pdf
+Princeton lecture on ChatGPT: https://www.youtube.com/watch?v=Wt3Oicmy9VA
+Part II: Interacting with LLMs and ChatGPT
+56
+Framing tasks as next-token prediction
+1. LLMs are trained to predict the next token.
+2. But how is that useful?
+3. Many tasks conform to next token prediction!
+57
+“The plot was substandard, but it left a smile!”
+What is the sentiment of above sentence? _________
+Framing tasks as next-token prediction
+1. LLMs are trained to predict the next token.
+2. But how is that useful?
+3. Many tasks conform to next token prediction!
+58
+“The plot was substandard, but it left a smile!”
+What is the sentiment of above sentence? Positive
+Framing tasks as next-token prediction
+1. Tasks can similarly be framed as next-token prediction.
+59
+[Sanh et al., 2022: https://arxiv.org/pdf/2110.08207.pdf]
+Aligning LLM responses with humans
+preferences
+60
+Both the responses are technically completions, but which one is better?
+Aligning LLM responses with humans
+preferences
+1. Thought experiment.
+2. Consider the prompt - “Write a strongly worded email to your
+co-worker about their unfinished task”.
+3. Consider the following responses:
+a. The task is of extreme importance and I wish you took its completion
+seriously.
+b. You are a terrible colleague and do not finish assigned tasks.
+4. Which one would you prefer?
+5. Even though there are multiple correct answers, users have a
+61
+Aligning LLM responses with humans
+preferences
+62
+Aligning LLM responses with humans
+preferences
+63
+Aligning LLM responses with humans
+preferences
+64
+ChatGPT as a knowledge retriever
+65
+Reasoning capability of ChatGPT
+1. ChatGPT can answer knowledge based questions, but what about
+questions which require reasoning?
+66
+Mathematical reasoning
+67
+Reasoning about humor
+68
+Hypothetical reasoning
+69
+ChatGPT for creative tasks
+1. Writing essays and emails.
+2. Paraphrasing or summarizing.
+3. Explaining large amounts of information.
+70
+ChatGPT for creative tasks: Writing essays
+71
+ChatGPT for creative tasks: Writing drafts
+72
+ChatGPT for creative tasks: Creating itineraries
+73
+ChatGPT for code
+74
+ChatGPT for code
+75
+Dialogue: Incorporating history into models
+76
+Dialogue: How does it work?
+77
+GPT-3 is fine-tuned for
+next-token prediction on
+dialogue datasets, so it learns to
+produce the next utterance for
+a user query.
+In-context learning
+1. Can LLMs solve novel tasks not seen during training?
+2. Or answer questions in a certain style?
+78
+Demonstrations
+In-context learning
+1. Can LLMs extrapolate from demonstrations?
+79
+ChatGPT understands that:
+A = politics
+B = sports
+Part III: Potential limitations of ChatGPT
+80
+Outputs are probabilistic
+81
+ChatGPT can hallucinate
+82
+[Bang et al., 2023:https://arxiv.org/pdf/2302.04023.pdf]
+Numbers marked in red are wrong, ChatGPT imagines them.
+ChatGPT has a timestamp
+83
+The answer should have been Argentina, but it is not always trained on the most
+recent data.

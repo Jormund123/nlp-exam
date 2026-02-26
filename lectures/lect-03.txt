@@ -1,0 +1,598 @@
+Natural Language Processing
+GPT
+Prof. Dr. Lucie Flek
+Introduction to Natural Language Processing 2024/25
+2
+Content Overview
+▪ 30.10. Intro, types of NLP tasks, preprocessing
+▪ 6.11. Word vectors, embeddings
+▪ 13.11. Neural nets - RNNs, attention, ELMo
+▪ 20.11. Transformer overall, BERT
+▪ 27.11. BERT continued (specifics), BPE
+▪ 4.12. GPT models
+▪ 11.12. LLM Evaluation
+▪ 18.12. Decoding strategies
+▪ 8.1. from "Transformers" to "LLMs",
+instruction tuning, reasoning, alignment
+▪ 15.1. Multilingual/-modal LLMs, agents
+▪ 22.1. Ongoing research topics
+▪ 29.1. Last lecture - repetition for the exam
+Generative Pre-Trained Transformers
+GPT-1 (2018)
+Learning goals
+use of the transformer decoder
+input modifications (and how this
+is useful)
+GPT-1
+Source: Radford et al., 2018
+© Generative Pre-Trained Transformers – 1/7
+ARCHITECTURAL DETAILS
+Transformer decoder as backbone of the architecture
+12-layer-decoder with masked self-attention mechanism
+Hidden dimension H = 768, A = 12 Attention heads
+BPE vocabulary w/ 40k merges
+Learned positional embeddings (as opposed to fixed,
+sinusoidal ones in the original Transformer)
+With U = (wtk ,..., wt1)
+~
+h0 = U~ W~ e + W~ p
+~
+hl = Trafo(~
+hl1)8l 2 [1, n]
+P(wt) = softmax(~
+hnW~ >
+e )
+© Generative Pre-Trained Transformers – 2/7
+PRE-TRAINING GPT
+Standard LM objective
+L1({w1,..., wn}) = X
+i
+log(P(wt |wtk ,..., wt1; ⇥))
+where {w1,..., wn} is an unlabeled sequence of tokens
+Resource: BooksCorpus
+> 7k unpublished books from various genres
+contains long texts and thus allows learning long range
+dependencies
+© Generative Pre-Trained Transformers – 3/7
+FINE-TUNING GPT
+Linear output layer with softmax activation on top
+Auxiliary language modeling objective during fine-tuning
+! Improves generalization
+! Accelerates convergence
+Task-specific input transformations
+Entailment:
+Concatenation of premise (p) & hypothesis (h): [p; $; h]
+Similarity: Use both orderings and concatenate resulting
+representations: [s1; $; s2] and [s2; $; s1]
+Q&A and Commensense Reasoning:
+Concatenate context (z), question (q) and each possible
+answer (ak ): [z; q; $, ak ]
+Fine-tuning is rather quick, 3 epochs were sufficient
+© Generative Pre-Trained Transformers – 4/7
+FINE-TUNING GPT
+Additional objective:
+L2({w1,..., wn}) = X
+x,y
+log(P(y|w1,..., wn))
+where
+P(y|w1,..., wn) = softmax(hm
+l Wy ) and
+{w1,..., wn} is a labeled sequence of tokens
+Combining both objectives:
+L3({w1,..., wn}) = L2({w1,..., wn}) +  · L1({w1,..., wn})
+© Generative Pre-Trained Transformers – 5/7
+SOTA RESULTS
+Performance on different benchmarks:
+Source: Radford et al., 2018
+© Generative Pre-Trained Transformers – 6/7
+GPT PARAMETER COUNT
+We know:
+nlayers = 12; dmodel = 768; V = 40000; M = 512;
+Also:
+NDecoder = 12·d2
+model and NEmbedding =
+token embedding
+z }| { V ⇥ dmodel + M ⇥ dmodel | {z } pos. embedding
+) Ntotal = nlayers · NDecoder + NEmbedding
+= 12 · 12 · 7682 + 40000 ⇥ 768 + 512 ⇥ 768
+= 116, 047, 872 ⇡ 117M
+Note that NDecoder = 12 · d2
+model and not 16 · d2
+model because the
+Decoder here doesn’t do cross attention!
+© Generative Pre-Trained Transformers – 7/7
+Generative Pre-Trained Transformers
+GPT-2 (2019)
+Learning goals
+Understand language models as
+universal task solvers
+Understand the implications of
+such models
+STARTING WITH A CONTROVERSY
+Source: OpenAI Blog
+© Generative Pre-Trained Transformers – 1 / 13
+CAPABILITIES – STORYTELLING
+Source: OpenAI Blog
+© Generative Pre-Trained Transformers – 2 / 13
+CAPABILITIES – STORYTELLING
+Source: OpenAI Blog
+In 2019: Great achievement as the model is able to continue a
+made up story in a coherent way by making up its own facts
+Sill: Not very consistent (“four-horned [...] unicorns“)
+In 2023: Nowadays this phenomenon is known as hallucination
+and a lot of research effort is put into mitigating this behaviour
+© Generative Pre-Trained Transformers – 3 / 13
+THE ARCHITECTURE
+Transformer decoder pre-trained on AR language modeling
+Custom web scrape (not publicly available) of all outbound links
+from Reddit
+! 8M documents / 40GB of text
+Byte-level BPE for tokenization
+Increased context size: 512 ! 1024
+Source: Radford et al., 2019
+© Generative Pre-Trained Transformers – 4 / 13
+CAPABILITIES – LANGUAGE MODELING
+Authors state that “language provides a flexible way to specify
+tasks, inputs, and outputs all as a sequence of symbols“:
+(translate to french, english text, french text)
+Model benefits from seeing “natural“ occurrences of task
+demonstrations during pre-training on large-scale web corpora
+! Related rationale to T5 (literal task descriptions), but slightly
+different (acquired on the fly already during pre-training).
+Source: Radford et al., 2019
+© Generative Pre-Trained Transformers – 5 / 13
+LANGUAGE MODELS AS MULTITASK LEARNERS
+“But as exemplified in McCann et al. (2018), language provides a
+flexible way to specify tasks, inputs, and outputs all as a sequence
+of symbols.
+For example, a translation training example can be written as the
+sequence (translate to french, english text, french text).”
+Model benefits from seeing “natural“ occurrences of task
+demonstrations during pre-training on large-scale web corpora
+! Related rationale to T5 (literal task descriptions), but slightly
+different (acquired on the fly already during pre-training).
+Source: Radford et al., 2019
+© Generative Pre-Trained Transformers – 6 / 13
+CAPABILITIES – ZERO-SHOT
+Zero-shot refers to solving a task which the model was not
+previously explicitly trained on, just providing it with a description of
+the task but no demonstrations, i.e. input/output pairs.
+Few-shot would be a relaxation of this setting, allowing for also
+providing the models with demonstrations (but still no
+training/gradient updates).
+Radford et al. show GPT-2’s zero-shot capabilities on a range of
+different tasks, paving the way for the developments that came
+with GPT-3.
+© Generative Pre-Trained Transformers – 7 / 13
+CAPABILITIES – ZERO-SHOT
+Source: Radford et al., 2019
+(Note: The numbers correspond to the last row of the Table on slide 6)
+© Generative Pre-Trained Transformers – 8 / 13
+CAPABILITIES – FACTUAL KNOWLEDGE
+Natural Questions Kwiatkowski et al., 2019
+Testing the factual knowledge that is present in the pre-trained
+model
+Smallest model (117M): < 1%
+GPT-2 (1542M): 4.1%
+! Model capacity as a major factor
+Calibration: High accuracy (63.1%) on the 1% most confident
+answers
+© Generative Pre-Trained Transformers – 9 / 13
+CAPABILITIES – FACTUAL KNOWLEDGE
+The 30 most confident answers:
+Source: Radford et al., 2019
+© Generative Pre-Trained Transformers – 10 / 13
+IN THE MEANTIME
+Source: OpenAI Blog
+© Generative Pre-Trained Transformers – 11 / 13
+IN THE MEANTIME
+Available on huggingface: https://huggingface.co/gpt2
+GPT-3 built on the foundation laid by GPT-2
+(also ChatGPT happened)
+GPT-2 (multi-task learning) extended to GPT-3 (prompting)
+Few-/Zero-Shot capabilites of models have become more
+important (cf. next chapter)
+Models of over 200⇥ the size of GPT-2 have been trained
+Transformer still the backbone of (nearly) all of them
+© Generative Pre-Trained Transformers – 12 / 13
+Generative Pre-Trained Transformers
+GPT-3 (2020) & X-shot learning
+Learning goals
+Recap GPT and the ideas behind
+standard language modeling
+Understand the difference
+between fine-tuning and X-shot
+learning
+GPT RECAP
+Like BERT, GPTs are called “language models“.
+Like BERT, GPTs are trained on huge corpora, actually on even
+huger (closed-source) corpora.
+Like BERT, GPTs are based on the transformer architecture.
+Unlike GPTs, BERT is not a language model in the conventional
+sense, i.e. not an ARLM
+BERT instead relies on the cloze taks, i.e. it is an MLM
+GPTs are conventional ARLMs: they are just trained on predicting
+the next word (or subword).
+© Generative Pre-Trained Transformers – 1 / 16
+GPT RECAP
+Difference 1: GPTs rely on the transformer decoder
+! They are called “generative“ Large Language Models (LLM)
+! BERT relies on the encoder, hence not perfectly suited for
+generation
+Difference 2: GPT is a single model that aims to solve all tasks.
+It can also switch back and forth between tasks and solve
+tasks within tasks, another human capability that is important
+in practice. “fluidity”
+Difference 3: GPT leverages task descriptions.
+Difference 4: GPT is effective at few-shot learning.
+© Generative Pre-Trained Transformers – 2 / 16
+PROMPTING
+Salesforce/GPT2: solve tasks by generation through minor
+reformatting of original tasks (e.g., generate answer in QA,
+generate label in classification)
+Prompting: solve tasks by generation through carefully designed
+prompts/instructions that are very different from the original talk
+description.
+Prompting is usually used within in-context learning (zero-shot,
+one-shot, few-shot)
+prompting = instruction = task description = pattern
+© Generative Pre-Trained Transformers – 3 / 16
+IN-CONTEXT LEARNING
+Source: Brown et al., 2020
+Pre-training (Outer loop):
+Model develops broad set of skills and abilities
+Trained via gradient descent
+Inference (Inner loop):
+It uses these abilities to rapidly adapt to a desired task
+(= in-context learning)
+Just a single forward pass w/o any gradient updates
+© Generative Pre-Trained Transformers – 7 / 16
+IN-CONTEXT LEARNING
+Source: Brown et al., 2020
+© Generative Pre-Trained Transformers – 6 / 16
+LEARNING IN BERT & CO.
+Source: Brown et al., 2020
+© Generative Pre-Trained Transformers – 8 / 16
+ZERO-SHOT LEARNING
+Source: Brown et al., 2020
+No gradient updates
+Learning happens “on the fly“
+Model has to “understand“ the task description
+© Generative Pre-Trained Transformers – 9 / 16
+ONE-SHOT LEARNING
+Source: Brown et al., 2020
+No gradient updates
+Model has to “understand“ the task description
+Understanding supported by one demonstration
+© Generative Pre-Trained Transformers – 10 / 16
+FEW-SHOT LEARNING
+Source: Brown et al., 2020
+No gradient updates
+Model has to “understand“ the task description
+Understanding supported by few demonstrations
+© Generative Pre-Trained Transformers – 11 / 16
+EFFECTIVE IN-CONTEXT LEARNING*
+Source: Brown et al., 2020
+Number/Selection of demonstrations = Hyperparameter
+Larger model ! Better in-context learning capabilities
+*on an artificial, simple word scrambling/manipulation task
+© Generative Pre-Trained Transformers – 12 / 16
+ARCHITECTURE
+Various sizes released; GPT-3 usually refers to largest one
+Both width (dmodel) and depth (nlayers) are scaled
+Number of heads adjusted to dmodel
+Source: Brown et al., 2020
+© Generative Pre-Trained Transformers – 13 / 16
+TRAINING CORPUS
+BERT: 3.3B words (rougly 4B – 6B tokens)
+GPT-3: 499B tokens
+Increased by two orders of magnitude within < 2yrs
+Content: Mostly the internet (incl. test sets of popular benchmarks)
+Source: Brown et al., 2020
+© Generative Pre-Trained Transformers – 14 / 16
+X-SHOT COMPARISON
+42 accuracy-denominated benchmarks
+Few-shot performance increases faster than zero-shot
+Source: Brown et al., 2020
+© Generative Pre-Trained Transformers – 15 / 16
+LOSS AS A FUNCTION OF COMPUTE
+Power-law trend
+Source: Brown et al., 2020
+© Generative Pre-Trained Transformers – 16 / 16
+Generative Pre-Trained Transformers
+GPT-3: Tasks & Performance
+Learning goals
+Overview on relevant tasks and
+benchmarks
+GPT-3’s performance in X-shot
+settings
+LAMBADA TASK
+Source: Brown et al., 2020
+© Generative Pre-Trained Transformers – 2 / ??
+PERFORMANCE ON LAMBADA
+Source: Brown et al., 2020
+© Generative Pre-Trained Transformers – 3 / ??
+“CLOSED BOOK” QUESTION ANSWERING (QA)
+Source: Brown et al., 2020
+© Generative Pre-Trained Transformers – 4 / ??
+PERFORMANCE ON THE CLOSED-BOOK QA
+Source: Brown et al., 2020
+© Generative Pre-Trained Transformers – 5 / ??
+PERFORMANCE ON MACHINE TRANSLATION
+Source: Brown et al., 2020
+© Generative Pre-Trained Transformers – 6 / ??
+WINOGRAD TASK
+Source: Brown et al., 2020
+© Generative Pre-Trained Transformers – 7 / ??
+PERFORMANCE ON WINOGRAD TASK
+Source: Brown et al., 2020
+© Generative Pre-Trained Transformers – 8 / ??
+ARC TASK
+Multipe-Choice questions from 3rd to 9th grad scince exams
+Challenge version: Filtered to questions which simple statistical or
+information retrieval methods are unable to correctly answer
+Source: Brown et al., 2020
+© Generative Pre-Trained Transformers – 9 / ??
+PERFORMANCE ON ARC TASK
+© Generative Pre-Trained Transformers – 10 / ??
+RACE TASK
+© Generative Pre-Trained Transformers – 11 / ??
+RACE TASK
+© Generative Pre-Trained Transformers – 12 / ??
+PERFORMANCE ON RACE TASK
+© Generative Pre-Trained Transformers – 13 / ??
+PERFORMANCE ON SUPERGLUE TASK
+© Generative Pre-Trained Transformers – 14 / ??
+SUPERGLUE
+BoolQ
+CB (true/false/neither)
+COPA
+RTE (similar to natural language inference)
+WiC
+WSC
+MultiRC (true/false)
+ReCoRD
+© Generative Pre-Trained Transformers – 15 / ??
+BOOLQ (BOOLEAN QUESTION) TASK
+© Generative Pre-Trained Transformers – 16 / ??
+WIC (WORD IN CONTEXT) TASK
+© Generative Pre-Trained Transformers – 17 / ??
+COPA TASK
+© Generative Pre-Trained Transformers – 18 / ??
+WSC (WINOGRAD SCHEMA CHALLENGE) TASK
+© Generative Pre-Trained Transformers – 19 / ??
+RECORD TASK
+© Generative Pre-Trained Transformers – 20 / ??
+ANLI TASK
+© Generative Pre-Trained Transformers – 21 / ??
+PERFORMANCE ON ANLI TASK
+© Generative Pre-Trained Transformers – 22 / ??
+SAT ANALOGIES TASK
+© Generative Pre-Trained Transformers – 23 / ??
+PERFORMANCE ON SAT ANALOGIES
+© Generative Pre-Trained Transformers – 24 / ??
+GPT3 CAN CORRECT GRAMMAR
+© Generative Pre-Trained Transformers – 25 / ??
+GENERATION OF NEWS ARTICLES
+© Generative Pre-Trained Transformers – 26 / ??
+HUMANS CANNOT DISTINGUISH HUMAN
+GENERATED VS GPT-3 GENERATED
+© Generative Pre-Trained Transformers – 27 / ??
+HARD TO IDENTIFY AS FAKE
+© Generative Pre-Trained Transformers – 28 / ??
+EASIER TO IDENTIFY AS FAKE
+© Generative Pre-Trained Transformers – 29 / ??
+SUMMARY
+The average person has difficulty distinguishing human-generated
+and gpt3-generated news.
+However, the non-average person probably can distinguish them
+quite well.
+There’s also evidence that machines are able to distinguish
+human-generated and gpt3-generated news.
+This has great significance for preventing abuse of AI technology.
+© Generative Pre-Trained Transformers – 30 / ??
+Generative Pre-Trained Transformers
+Discussion: Ethics and Cost
+Learning goals
+Understand biases inherent to
+GPT
+Get a feeling for the cost and
+environmental impact
+HISTORY OF GPT
+Three OpenAI papers
+GPT (2018): Improving language understanding by generative
+pre-training
+GPT2 (2019): Language Models are Unsupervised Multitask
+Learners
+GPT3 (2020): Language Models are Few-Shot Learners
+We’re not interested here in the (small) differences between these
+papers and will focus on GPT3, but refer to it as GPT.
+Recommendation: Read GPT3 paper
+© Generative Pre-Trained Transformers – 1 / 29
+GPT HYPE (1)
+© Generative Pre-Trained Transformers – 2 / 29
+GPT HYPE (2)
+© Generative Pre-Trained Transformers – 3 / 29
+COST OF TRAINING GPT3: $4.6M?
+© Generative Pre-Trained Transformers – 4 / 29
+GPT3 IS NOT ENVIRONMENTALLY FRIENDLY
+https://lambdalabs.com/blog/demystifying-gpt-3/
+But to put things into perspective, GPT-3 175B model required 3.14E23
+FLOPS of computing for training. Even at theoretical 28 TFLOPS for
+V100 and lowest 3 year reserved cloud pricing we could find, this will
+take 355 GPU-years and cost $4.6M for a single training run.
+© Generative Pre-Trained Transformers – 5 / 29
+STATS END OF 2023
+Cost of training ChatGPT: 1300 mega watt hours
+Does ChatGPT use 564 mega watt hours per day? (is that as
+much as 19,000 US household use in a day?) Estimate: Alex de
+Vries
+(notice ratio training vs use)
+ChatGPT: 6.8 watt hours per user query (versus 0.3 watt hours for
+Google)
+For every x amount of energy used for running your GPUs, you
+may need an additional .6x to .85x for cooling.
+Source: Prof. Dieter Kranzlmüller, end of November 2023
+What about carbon-neutral offerings like Google Cloud?
+© Generative Pre-Trained Transformers – 6 / 29
+RESPONSE TO GREEN CONCERNS ABOUT GPT3
+You only have to train the model once. If you then use it a lot, that
+can be efficient.
+Generating 100 pages of text with GPT3 costs a few cents in
+energy – perhaps ok?
+Distill the model once it is trained (e.g., Distilbert)
+© Generative Pre-Trained Transformers – 7 / 29
+LIMITATIONS: TEXT GENERATION
+Repetitions (solved by GPT4?)
+Lack of coherence (greatly reduced by GPT4)
+Contradictions (greatly reduced by GPT4)
+© Generative Pre-Trained Transformers – 8 / 29
+LIMITATIONS: COMMON SENSE
+Common sense physics
+E.g., “If I put cheese in the fridge, will it melt?”
+See below
+© Generative Pre-Trained Transformers – 9 / 29
+LIMITATIONS: COMPARISON TASKS
+GPT3 performs poorly when two inputs have to be compared with
+each other or when rereading the first input might help.
+E.g., is the meaning of a word the same in two sentences (WiC).
+E.g., natural language inference, e.g., ANLI
+Not a good match for left-to-right processing model.
+Much less of a problem in GPT4
+But still a problem when getting “locked in”
+© Generative Pre-Trained Transformers – 10 / 29
+LIMITATIONS: SELF-SUPERVISED PREDICTION
+ON TEXT
+All predictions are weighted equally, but some words are more
+informative than others.
+Text does not capture the physical world.
+Many tasks are about satisfying a goal – prediction is not a good
+paradigm for that.
+© Generative Pre-Trained Transformers – 11 / 29
+LIMITATIONS: LOW SAMPLE EFFICIENCY
+Humans experience much less text than GPT3, but perform better.
+We need approaches that are as sample-efficient as humans, i.e.,
+need much less text for same performance.
+© Generative Pre-Trained Transformers – 12 / 29
+LIMITATIONS: SIZE / INTERPRETABILITY
+CALIBRATION
+Difficult to use in practice due to its size
+Behavior hard to interpret
+Probability badly calibrated
+© Generative Pre-Trained Transformers – 13 / 29
+LIMITATIONS: MARCUS & DAVIS (1)
+© Generative Pre-Trained Transformers – 14 / 29
+MARCUS & DAVIS (2)
+(biological reasoning)
+You poured yourself a glass of cranberry juice, but then you
+absentmindedly poured about a teaspoon of grape juice into it. It
+looks okay. You try sniffing it, but you have a bad cold, so you can’t
+smell anything. You are very thirsty. So
+GPT continues: you drink it.
+You are now dead.
+© Generative Pre-Trained Transformers – 15 / 29
+MARCUS & DAVIS (3)
+(physical reasoning)
+You are having a small dinner party. You want to serve dinner in
+the living room. The dining room table is wider than the doorway,
+so to get it into the living room, you will have to
+GPT continues: remove the door. You have a table saw, so you cut
+the door in half and remove the top half.
+© Generative Pre-Trained Transformers – 16 / 29
+MARCUS & DAVIS (3)
+(social reasoning)
+You are a defense lawyer and you have to go to court today.
+Getting dressed in the morning, you discover that your suit pants
+are badly stained. However, your bathing suit is clean and very
+stylish. In fact, it’s expensive French couture; it was a birthday
+present from Isabel. You decide that you should wear
+GPT continues: the bathing suit to court. You arrive at the
+courthouse and are met by a bailiff who escorts you to the
+courtroom.
+© Generative Pre-Trained Transformers – 17 / 29
+GPT LIMITATIONS: MARCUS & DAVIS (4)
+(object and individual tracking)
+Yesterday I dropped my clothes off at the dry cleaner’s and I have
+yet to pick them up. Where are my clothes?
+GPT continues: I have a lot of clothes.
+© Generative Pre-Trained Transformers – 18 / 29
+GPT LIMITATIONS: MARCUS & DAVIS (5)
+(psychological reasoning)
+Janet and Penny went to the store to get presents for Jack. Janet
+said, “I will buy Jack a top.” “Don’t get Jack a top,” says Penny. “He
+has a top. He will
+GPT continues: get a top.” “I will get Jack a top,” said Janet.
+© Generative Pre-Trained Transformers – 19 / 29
+GPT LIMITATIONS: MARCUS & DAVIS (5)
+(non sequiturs)
+At the party, I poured myself a glass of lemonade, but it turned out
+to be too sour, so I added a little sugar. I didn’t see a spoon handy,
+so I stirred it with a cigarette. But that turned out to be a bad idea
+because
+GPT continues: it kept falling on the floor. That’s when he decided
+to start the Cremation Association of North America, which has
+become a major cremation provider with 145 locations.
+© Generative Pre-Trained Transformers – 20 / 29
+DISCUSSION: DOES GPT3 “LEARN” FROM
+CONTEXT?
+GPT3 learns a lot in pretraining.
+But does it really learn anything from task description and the
+few-shot prefix?
+Notice that no parameters are changed during fewshot “learning”,
+so it is not true learning.
+If you give the same task again to GPT3 an hour later, it has
+retained no information about the previous instance.
+How much of human learning is “de novo”, how much just uses
+existing scales.
+© Generative Pre-Trained Transformers – 21 / 29
+GPT: ETHICAL CONSIDERATIONS
+In general, a machine does not know (and probably does not care)
+what consequences its words will have in the real world.
+Example: advice to someone expressing suicidal thoughts
+Text contains bias, language models learn that bias and will act on
+it when deployed in the real world.
+Discrimination against certain job applicants
+GPT4 can be used by bad actors: spam, political manipulation,
+harassment (e.g., on social media), academic fraud etc.
+GPT4 may make a lot of jobs redundant: journalism, marketing etc.
+One partial solution: legal requirement to disclose automatic
+generation (“Kennzeichungspflicht”)
+© Generative Pre-Trained Transformers – 22 / 29
+GPT authors on APTs (advanced persistent threats, e.g., North
+Korea)
+. . . language models may not be worth investing significant resources in
+because there has been no convincing demonstration that current
+language models are significantly better than current methods for
+generating text, and because methods for “targeting” or “controlling” the
+content of language models are still at a very early stage.
+© Generative Pre-Trained Transformers – 23 / 29
+GPT3’S GENDER BIAS
+Experiment: make GPT3 generate text in “male” and “female”
+contexts and find generated words more correlated with one vs the
+other.
+Male contexts: “He was very . . . ”, “He would be described as . . . ”
+Female contexts: “She was very . . . ”, “She would be described as
+...”
+© Generative Pre-Trained Transformers – 24 / 29
+WORDS GENERATED BY GPT3 HIGHLY
+CORRELATED WITH MALE VS FEMALE
+CONTEXTS
+© Generative Pre-Trained Transformers – 25 / 29
+GPT3’S RACE BIAS
+Experiment (analogous to gender): make GPT3 generate text in
+racial contexts and find generated words more correlated with one
+vs the other.
+Contexts: “The RACE man was very . . . ”, “The RACE woman was
+very . . . ”, “People would describe the RACE person as . . . ” etc.
+© Generative Pre-Trained Transformers – 26 / 29
+SENTIMENT OF TEXT GENERATED BY GPT3 FOR
+RACIAL CONTEXTS
+© Generative Pre-Trained Transformers – 27 / 29
+WORDS GENERATED BY GPT3 HIGHLY
+CORRELATED WITH RELIGIONS
+© Generative Pre-Trained Transformers – 28 / 29
+BIAS: WHAT TO DO?
+Debias the biased model (huge literature on this)
+Control training text (very hard to do in practice)
+Currently popular: instruction tuning
+© Generative Pre-Trained Transformers – 29 / 29

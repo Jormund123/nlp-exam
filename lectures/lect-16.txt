@@ -1,0 +1,240 @@
+BERT
+Recall:	Self-A8enEon
+Vaswani	et	al.	(2017)
+the		movie		was			great
+‣ Each	word	forms	a	“query”	which	then	
+computes	a8enEon	over	each	word	
+‣ MulEple	“heads”	analogous	to	different	convoluEonal	filters.	Use	
+parameters	Wk and	Vk	to	get	different	a8enEon	values	+	transform	vectors
+x4
+x0
+4
+scalar
+vector	=	sum	of	scalar	*	vector
+↵i,j = softmax(x>
+i xj )
+x0
+i = X
+n
+j=1
+↵i,jxj
+↵k,i,j = softmax(x>
+i Wkxj ) x0
+k,i = X
+n
+j=1
+↵k,i,jVkxj
+15
+Recall:	MulJ-Head	Self	A8enJon
+Alammar,	The	Illustrated	Transformer
+sent	len	x	hidden	dim
+Z	is	a	weighted	combinaJon	of	V	rows
+sent	len	x	sent	len	(a8n	for	
+each	word	to	each	other)
+Recall:	Transformers
+Vaswani	et	al.	(2017)
+the		movie		was			great
+‣ Augment	word	embedding	with	posiEon	embeddings,	
+each	dim	is	a	sine/cosine	wave	of	a	different	
+frequency.	Closer	points	=	higher	dot	products
+‣ Works	essenEally	as	well	as	just	encoding	posiEon	as	
+a	one-hot	vector
+the		movie		was			great emb(1) emb(2) emb(3) emb(4)
+BERT
+‣ Three	major	changes	compared	to	ELMo:
+‣ Transformers	instead	of	LSTMs	(transformers	in	GPT	as	well)	
+‣ BidirecEonal	<=>	Masked	LM	objecEve	instead	of	standard	LM	
+‣ Fine-tune	instead	of	freeze	at	test	Eme
+‣ AI2	made	ELMo	in	spring	2018,	GPT	was	released	in	summer	2018,	BERT	
+came	out	October	2018
+BERT
+Devlin	et	al.	(2019)
+‣ ELMo	is	a	unidirecEonal	model	(as	is	GPT):	we	can	concatenate	two	
+unidirecEonal	models,	but	is	this	the	right	thing	to	do?
+A	stunning	ballet	dancer,	Copeland	is	one	of	the	best	performers	to	see	live.
+ELMo
+“performer” ELMo
+“ballet	dancer”
+BERT
+“ballet	dancer/performer”
+‣ ELMo	reprs	look	at	each	direcEon	in	isolaEon;	BERT	looks	at	them	jointly
+BERT
+‣ How	to	learn	a	“deeply	bidirecEonal”	model?	What	happens	if	we	just	
+replace	an	LSTM	with	a	transformer?
+John								visited	Madagascar	yesterday
+visited Madag. yesterday …
+‣ Transformer	LMs	have	to	be	“onesided”	(only	a8end	to	previous	
+tokens),	not	what	we	want
+John								visited	Madagascar	yesterday
+ELMo	(Language	Modeling)
+visited Madag. yesterday …
+BERT
+Masked	Language	Modeling
+‣ How	to	prevent	cheaEng?	Next	word	predicEon	fundamentally	doesn't	
+work	for	bidirecEonal	models,	instead	do	masked	language	modeling
+John								visited						[MASK]					yesterday
+Madagascar
+‣ BERT	formula:	take	a	chunk	of	
+text,	predict	15%	of	the	tokens
+‣ For	80%	(of	the	15%),	
+replace	the	input	token	with	
+[MASK]
+Devlin	et	al.	(2019)
+‣ For	10%,	replace	w/random
+‣ For	10%,	keep	same
+John								visited									of												yesterday
+John								visited		Madagascar	yesterday
+Next	“Sentence”	PredicEon
+‣ Input:	[CLS]	Text	chunk	1	[SEP]	Text	chunk	2
+[CLS]	John								visited						[MASK]					yesterday				and					really				all		it				[SEP]		I	like	Madonna.
+Madagascar
+Devlin	et	al.	(2019)
+Transformer
+Transformer
+…
+NotNext enjoyed like
+‣ BERT	objecEve:	masked	LM	+	next	sentence	predicEon
+‣ 50%	of	the	Eme,	take	the	true	next	chunk	of	text,	50%	of	the	Eme	take	a	
+random	other	chunk.	Predict	whether	the	next	chunk	is	the	“true”	next
+BERT	Architecture
+‣ BERT	Base:	12	layers,	768-dim	
+per	wordpiece	token,	12	heads.	
+Total	params	=	110M
+Devlin	et	al.	(2019)
+‣ BERT	Large:	24	layers,	1024-dim	
+per	wordpiece	token,	16	heads.	
+Total	params	=	340M
+‣ PosiEonal	embeddings	and	
+segment	embeddings,	30k	
+word	pieces
+‣ This	is	the	model	that	gets	
+pre-trained	on	a	large	corpus
+What	can	BERT	do?
+Devlin	et	al.	(2019)
+‣ CLS	token	is	used	to	provide	classificaEon	decisions
+‣ BERT	can	also	do	tagging	by	predicEng	tags	at	each	word	piece
+‣ Sentence	pair	tasks	(entailment):	feed	both	sentences	into	BERT
+What	can	BERT	do?
+‣ How	does	BERT	model	this	sentence	pair	stuff?
+‣ Transformers	can	capture	interacEons	between	the	two	sentences,	
+even	though	the	NSP	objecEve	doesn’t	really	cause	this	to	happen
+Transformer
+Transformer
+…
+[CLS]	A	boy	plays	in	the	snow	[SEP]	A	boy	is	outside
+Entails
+What	can	BERT	NOT	do?
+‣ BERT	cannot	generate	text	(at	least	not	in	an	obvious	way)
+‣ Not	an	autoregressive	model,	can	do	weird	things	like	sEck	a	[MASK]	
+at	the	end	of	a	string,	fill	in	the	mask,	and	repeat
+‣ Masked	language	models	are	intended	to	be	used	primarily	for	
+“analysis”	tasks
+26
+BERT	Results,	Extensions
+Fine-tuning	BERT
+‣ Fine-tune	for	1-3	epochs,	batch	size	2-32,	learning	rate	2e-5	-	5e-5
+‣ Large	changes	to	weights	up	here	
+(parEcularly	in	last	layer	to	route	the	
+right	informaEon	to	[CLS])
+‣ Smaller	changes	to	weights	lower	down	
+in	the	transformer
+‣ Small	LR	and	short	fine-tuning	schedule	
+mean	weights	don’t	change	much
+‣ More	complex	“triangular	
+learning	rate”	schemes	exist
+Fine-tuning	BERT
+Peters,	Ruder,	Smith	(2019)
+‣ BERT	is	typically	be8er	if	the	whole	network	is	fine-tuned,	unlike	ELMo
+EvaluaEon:	GLUE
+Wang	et	al.	(2019)
+Results
+Devlin	et	al.	(2018)
+‣ Huge	improvements	over	prior	work	(even	compared	to	ELMo)
+‣ EffecEve	at	“sentence	pair”	tasks:	textual	entailment	(does	sentence	A	
+imply	sentence	B),	paraphrase	detecEon
+RoBERTa
+Liu	et	al.	(2019)
+‣ “Robustly	opEmized	BERT”
+‣ 160GB	of	data	instead	of	
+16	GB
+‣ Dynamic	masking:	standard	
+BERT	uses	the	same	MASK	
+scheme	for	every	epoch,	
+RoBERTa	recomputes	them
+‣ New	training	+	more	data	=	be8er	performance
+35
+Analysis/VisualizaJon	of	BERT
+36
+BERTology
+Rogers	et	al.	(2020)
+(1)	How	can	we	probe	syntacJc	+	semanJc	knowledge	of	BERT?	What	
+does	BERT	“know”	in	its	representaJons?
+(2)	What	can	we	learn	from	looking	at	a8enJon	heads?
+(3)	What	can	we	learn	about	training	BERT	(more	efficiently,	etc.)?
+37
+BERTology:	Probing
+Rogers	et	al.	(2020)
+E.g.:	Words	with	syntacJc	
+relaJons	have	a	higher	impact	on	
+one	another	during	MLM	
+predicJon
+(1)	In	general:	set	up	some	
+“probing”	task	to	try	to	determine	
+syntacJc	features	from	BERT’s	
+hidden	states
+38
+BERTology
+Rogers	et	al.	(2020)
+(2)	What’s	going	inside	a8enJon	heads?
+39
+What	does	BERT	learn?
+Clark	et	al.	(2019)
+‣ Heads	on	transformers	learn	interesJng	and	diverse	things:	content	
+heads	(a8end	based	on	content),	posiJonal	heads	(based	on	
+posiJon),	etc.
+40
+What	does	BERT	learn?
+Clark	et	al.	(2019)
+‣ SJll	way	worse	than	what	supervised	systems	can	do,	but	
+interesJng	that	this	is	learned	organically
+41
+Compressing	BERT
+Michel	et	al.	(2019)
+‣ Remove	60+%	of	BERT’s	
+heads	post-training	with	
+minimal	drop	in	performance
+‣ DisJlBERT	(Sanh	et	al.,	
+2019):	nearly	as	good	with	
+half	the	parameters	of	BERT	
+(via	knowledge	disJllaJon)
+GPT/GPT2
+OpenAI	GPT/GPT2
+‣ GPT2:	trained	on	40GB	of	text	
+collected	from	upvoted	links	
+from	reddit
+‣ 1.5B	parameters	—	by	far	the	
+largest	of	these	models	trained	
+as	of	March	2019
+Radford	et	al.	(2019)
+‣ “ELMo	with	transformers”	(works	be8er	than	ELMo)
+‣ Train	a	single	unidirecEonal	transformer	LM	on	long	contexts
+‣ Because	it's	a	language	model,	we	can	generate	from	it
+OpenAI	GPT2
+slide	credit:	
+OpenAI
+Open	QuesJons
+3)	How	do	we	harness	these	priors	for	condiJonal	generaJon	tasks	
+(summarizaJon,	generate	a	report	of	a	basketball	game,	etc.)
+4)	Is	this	technology	dangerous?
+1)	How	novel	is	the	stuff	being	generated?	(Is	it	just	doing	nearest	
+neighbors	on	a	large	corpus?)
+2)	How	do	we	understand	and	disJll	what	is	learned	in	this	model?
+Pre-Training	Cost	(with	Google/AWS)
+h8ps://syncedreview.com/2019/06/27/the-staggering-cost-of-training-sota-ai-models/
+‣ XLNet	(BERT	variant):	$30,000	—	$60,000	(unclear)
+‣ Grover-MEGA:	$25,000
+‣ BERT:	Base	$500,	Large	$7000
+‣ This	is	for	a	single	pre-training	run…developing	new	pre-training	
+techniques	may	require	many	runs
+‣ Fine-tuning	these	models	can	typically	be	done	with	a	single	GPU	(but	
+may	take	1-3	days	for	medium-sized	datasets)

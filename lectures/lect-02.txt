@@ -1,0 +1,219 @@
+Introduction to Natural Language Processing
+Exam Solutions
+University of Bonn - Prof. Dr. Lucie Flek
+March 18, 2025
+Task 1: Evaluation (5P)
+a) ROUGE-2 scores (4P)
+Reference: "German railways are the least punctual in Europe for third year on record"
+Bigrams in reference: {German railways, railways are, are the, the least, least punctual,
+punctual in, in Europe, Europe for, for third, third year, year on, on record} (12 bigrams)
+Summary 1: "German railways least punctual in Europe"
+Bigrams: {German railways, railways least, least punctual, punctual in, in Europe} (5
+bigrams)
+Overlapping bigrams: {German railways, least punctual, punctual in, in Europe} (4 bigrams)
+ROUGE-2 Recall = 4
+12 = 0.333
+Summary 2: "German railways are the least punctual"
+Bigrams: {German railways, railways are, are the, the least, least punctual} (5 bigrams)
+Overlapping bigrams: {German railways, railways are, are the, the least, least punctual}
+(5 bigrams)
+ROUGE-2 Recall = 5
+12 = 0.417
+b) Formula (1P)
+ROUGE-2 Recall = Number of overlapping bigrams
+Total bigrams in reference
+1
+Task 2: Byte Pair Encoding (6P)
+a) First 3 token merges (4P)
+Initial corpus: "green tea is great tea" tokenized as:
+g r e e n <SPACE> t e a <SPACE> i s <SPACE> g r e a t <SPACE> t e a
+Frequency count of character pairs:
+ "ea": 3 (in tea Ö 2, great)
+ "gr": 2 (in green, great)
+ "re": 2 (in green, great)
+ "te": 2 (in tea Ö 2)
+Merge 1: Merge "ea" (frequency 3)  new token "ea"
+New vocabulary: [a, e, g, h, i, n, r, s, t, ea, <SPACE>, <UNK>]
+Corpus: g r e e n <SPACE> t ea <SPACE> i s <SPACE> g r ea t <SPACE> t ea
+Merge 2: After recount, pairs "t ea", "gr", "re" all have frequency 2. Merge "t" + "ea" 
+"tea"
+New vocabulary: [a, e, g, h, i, n, r, s, t, ea, tea, <SPACE>, <UNK>]
+Corpus: g r e e n <SPACE> tea <SPACE> i s <SPACE> g r ea t <SPACE> tea
+Merge 3: Merge "gr" (frequency 2)
+New vocabulary: [a, e, g, h, i, n, r, s, t, ea, tea, gr, <SPACE>, <UNK>]
+Corpus: gr e e n <SPACE> tea <SPACE> i s <SPACE> gr ea t <SPACE> tea
+b) Tokenize "yes i love green tea" (2P)
+y  <UNK>, e  e, s  s, i  i, l  <UNK>, o  <UNK>, v  <UNK>, e  e
+Apply merges: "ea" can be formed from e + a, then "tea" can be formed from t + ea
+Result: <UNK> e s <SPACE> i <SPACE> <UNK> <UNK> <UNK> e <SPACE> gr e e n <SPACE>
+tea
+Note: this is not the only possible solution. Depending on which merges you choose in step 2
+and 3, you might get a different result.
+2
+Task 3: Sampling (6P)
+a) Temperature T=0 (2P)
+At T=0, the sampling becomes deterministic (greedy) and always selects the token with the
+highest probability:
+ red: 1.0 (100%)
+ green: 0.0
+ blue: 0.0
+ white: 0.0
+b) Temperature T=infinity (2P)
+At T=infinity, all tokens have equal probability (uniform distribution):
+ red: 0.25
+ green: 0.25
+ blue: 0.25
+ white: 0.25
+c) Formula for arbitrary temperature T (2P)
+PT (tokeni) = exp(log P(tokeni)/T)
+P
+j
+exp(log P(tokenj )/T)
+=
+P(tokeni)
+1/T
+P
+j P(tokenj )
+1/T
+Alternatively, if we work with logits zi
+:
+PT (tokeni) = exp(zi/T)
+P
+j
+exp(zj/T)
+3
+Task 4: Cross Entropy (4P)
+Cross entropy loss measures how well the predicted probability distribution matches the true
+distribution. When the ground truth is ”green”, we have a one-hot distribution.
+From Task 3, P(green) = 0.25 at T=1.
+Formula:
+L = −
+X
+i
+yi
+log(pi)
+where yi
+is 1 for the correct token (green) and 0 otherwise.
+Calculation:
+L = − log(P(green)) = − log(0.25) = log(4) ≈ 1.386
+Note: the base of the logarithm doesn’t really matter, as using a different base only scales the
+loss by a constant factor.
+Task 5: Cosine Similarity (7P)
+a) Compute cosine similarity (4P)
+Formula:
+cosine sim(⃗a,⃗b) = ⃗a ·
+⃗b
+||⃗a|| · ||⃗b||
+=
+P
+i
+aibi
+qP
+i
+a
+2
+i
+·
+qP
+i
+b
+2
+i
+Between red (0.5, 0.5, -0.5) and green (-0.4, -0.3, 0.5):
+⃗red · ⃗green = 0.5(−0.4) + 0.5(−0.3) + (−0.5)(0.5) = −0.2 − 0.15 − 0.25 = −0.6
+|| ⃗red|| =
+√
+0.25 + 0.25 + 0.25 = √
+0.75 ≈ 0.866
+|| ⃗green|| =
+√
+0.16 + 0.09 + 0.25 = √
+0.5 ≈ 0.707
+cosine sim =
+−0.6
+0.866 × 0.707
+≈ −0.98
+Between red (0.5, 0.5, -0.5) and grass (-0.3, 0.0, 0.3):
+⃗red · ⃗grass = 0.5(−0.3) + 0.5(0.0) + (−0.5)(0.3) = −0.15 + 0 − 0.15 = −0.3
+|| ⃗grass|| =
+√
+0.09 + 0 + 0.09 = √
+0.18 ≈ 0.424
+cosine sim =
+−0.3
+0.866 × 0.424
+≈ −0.82
+Between green (-0.4, -0.3, 0.5) and grass (-0.3, 0.0, 0.3):
+⃗green · ⃗grass = (−0.4)(−0.3) + (−0.3)(0.0) + (0.5)(0.3) = 0.12 + 0 + 0.15 = 0.27
+cosine sim =
+0.27
+0.707 × 0.424
+≈ 0.90
+4
+b) Range of cosine similarity (1P)
+Cosine similarity takes values in the range [−1, 1], where 1 indicates identical direction, 0 indicates orthogonality, and -1 indicates opposite direction.
+c) Interpretation (2P)
+The results show that ”green” and ”grass” are semantically similar (cosine similarity ≈ 0.90),
+which makes sense as they are conceptually related. ”Red” is quite dissimilar to both ”green”
+(cosine similarity ≈ −0.98) and ”grass” (cosine similarity ≈ −0.82), indicating these words
+occupy different semantic spaces in the embedding, likely because red and green are opposing
+colors.
+5
+Task 6: Scaling (6P)
+a) If we double the context length and use it fully, the model’s parameter size will increase
+slightly / remain approximately the same (only the positional embeddings double, which
+typically represent less than 1% of total parameters).
+b) If we double the context length and use it fully, the computational cost (in FLOPs) of predicting one token will approximately quadruple (attention is quadratic in sequence length).
+c) If we double the number of transformer layers, the model’s parameter size will approximately double.
+d) If we double the number of transformer layers, the computational cost (in FLOPs) of predicting one token will approximately double.
+e) If we double the amount of training data, the model’s parameter size will remain the same
+(training data doesn’t affect model architecture).
+f) If we double the amount of training data, the computational cost (in FLOPs) of predicting
+one token will remain the same (inference cost is independent of training data size).
+Task 7: Model Architecture (6P)
+a) Labels (5P)
+A: Multi-Head Self-Attention
+B: Feed-Forward Network (or FFN / MLP)
+C: Token Embedding (or Input Embedding)
+D: Tokenization (or Tokenizer)
+E: Residual Connection (or Skip Connection / Add)
+b) Model type (1P)
+This is an encoder-only transformer (or BERT-style model), as indicated by the classifier
+head at the top.
+6
+Task 8: Questions from the Lecture (20P)
+a) Two alternatives to subword tokenization are character-level tokenization and word-level
+tokenization. Subword tokenization balances vocabulary size with the ability to handle out-ofvocabulary words and efficiently represents frequent words while decomposing rare ones into
+meaningful units.
+b) This is called Chain-of-Thought (CoT) prompting. One advantage over zero-shot prompting is that it guides the model to break down complex reasoning tasks into intermediate steps,
+leading to better performance on problems requiring multi-step reasoning.
+c) Two ways to deal with highly imbalanced data are: (1) oversampling the minority class or
+undersampling the majority class, and (2) using class-weighted loss functions that assign higher
+weights to minority class examples during training.
+d) A parameter is a learnable weight in the model that is optimized during training (e.g.,
+attention weights in an LLM), while a hyperparameter is a configuration setting chosen before
+training (e.g., learning rate or number of layers).
+e) SGNS aims to predict the context words given a target word (opposite of CBOW which
+predicts the target from context). It uses negative sampling to make training efficient by sampling
+negative examples rather than computing the full softmax over the entire vocabulary.
+f) GPT-3 was trained on large-scale web text data (including Common Crawl, WebText, books
+corpora) using a next-token prediction (autoregressive language modeling) objective, where
+the model learns to predict the next token given all previous tokens.
+g) Two stochastic decoding strategies are: (1) Temperature sampling, which adjusts the
+probability distribution by dividing logits by temperature T, and (2) Top-k sampling, which
+samples from only the k most likely next tokens, setting other probabilities to zero.
+h) Reinforcement learning is used during the RLHF (Reinforcement Learning from Human Feedback) stage, which occurs after supervised fine-tuning and before final deployment.
+i) The embedding layer converts discrete token IDs into continuous dense vector representations
+that can be processed by the neural network layers.
+j) Transfer learning is the technique of taking a model pre-trained on one task and adapting it
+to a different but related task, leveraging the knowledge learned during pre-training.
+k) In supervised learning, the training data includes labels or target outputs, while unsupervised
+learning works with unlabeled data to discover patterns or structure.
+l) Word embeddings capture semantic relationships in a dense, low-dimensional continuous
+space, enabling better generalization and capturing word similarities, unlike sparse count vectors
+which are high-dimensional and don’t capture semantic meaning.
+m) We can use fertility (average number of tokens per word) to compare tokenizers. Lower
+fertility indicates more efficient tokenization, which is particularly useful for comparing monolingual versus multilingual tokenizers. Note: this question was based on a guest lecture by Dr.
+Mehdi Ali given last year. It is not part of the lecture material and is not expected to be known
+by the students.
+7
